@@ -1,12 +1,17 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { responsive } from "@/utils/img";
+const photo = (src: string) => {
+  const r = responsive(src);
+  return { src: r.src, srcset: r.srcset, sizes: r.srcset ? "(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw" : undefined };
+};
 ---
 
 <Layout title="About" description="About Jasper Japp">
   <!-- Page heading -->
   <div class="mb-8">
     <h1
-      class="text-3xl font-semibold tracking-tight sm:text-4xl"
+      class="text-3xl font-semibold sm:text-4xl"
       style="font-family: var(--font-site);"
     >
       About me
@@ -87,7 +92,7 @@ import Layout from "../layouts/Layout.astro";
       <div class="mt-2">
         <a
           href="/JasperJapp_CV.pdf"
-          class="inline-flex items-center gap-2 rounded-lg border border-accent/40 bg-accent/5 px-5 py-2.5 text-sm font-medium text-accent no-underline transition-colors hover:border-accent/70 hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-dashed"
+          class="btn focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-dashed"
           style="font-family: var(--font-site);"
         >
           View CV
@@ -102,11 +107,11 @@ import Layout from "../layouts/Layout.astro";
     >
       <figure class="m-0 flex-1 lg:flex-none">
         <div
-          class="overflow-hidden rounded-xl border border-border"
+          class="img-r overflow-hidden"
           style="aspect-ratio: 3/2;"
         >
           <img
-            src="/images/me/Profile.jpg"
+            {...photo("/images/me/Profile.jpg")}
             alt="Jasper Japp"
             class="h-full w-full object-cover"
             loading="lazy"
@@ -117,11 +122,11 @@ import Layout from "../layouts/Layout.astro";
 
       <figure class="m-0 flex-1 lg:mt-8 lg:flex-none">
         <div
-          class="overflow-hidden rounded-xl border border-border"
+          class="img-r overflow-hidden"
           style="aspect-ratio: 3/2;"
         >
           <img
-            src="/images/me/speaking.jpg"
+            {...photo("/images/me/speaking.jpg")}
             alt="Presenting the solar car"
             class="h-full w-full object-cover"
             loading="lazy"
@@ -134,11 +139,11 @@ import Layout from "../layouts/Layout.astro";
 
       <figure class="m-0 flex-1 lg:flex-none">
         <div
-          class="overflow-hidden rounded-xl border border-border"
+          class="img-r overflow-hidden"
           style="aspect-ratio: 3/2;"
         >
           <img
-            src="/images/solar/racing/cattle grids.jpg"
+            {...photo("/images/solar/racing/cattle grids.jpg")}
             alt="The solar car crossing a cattle grid"
             class="h-full w-full object-cover"
             loading="lazy"
@@ -158,11 +163,11 @@ import Layout from "../layouts/Layout.astro";
         >
           Now
         </h2>
-        <p class="mt-1 text-sm text-foreground/85">
+        <p class="mt-1 text-sm text-foreground">
           Engineering Specialist at AirTrunk, Sydney, since May 2026.
         </p>
         {/* [check] wording */}
-        <p class="mt-2 text-sm text-foreground/85">
+        <p class="mt-2 text-sm text-foreground">
           Side project: Project Raven, a compact wireless comms build that has
           pulled me into PCB design. Ongoing, when it works.
         </p>

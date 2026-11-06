@@ -19,6 +19,14 @@ export default defineConfig({
   redirects: {
     "/photographyglobe": "/photoscope",
   },
+  // Fetch pages ahead of the click. Every internal link is fetched as it
+  // scrolls into view (skipped on Save-Data and 2G), so by the time
+  // someone clicks, the next page is already here and the client router
+  // swaps it in at once.
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: "viewport",
+  },
   integrations: [
     sitemap({
       // Keep the hidden/unlaunched pages out of the sitemap. Remove their paths

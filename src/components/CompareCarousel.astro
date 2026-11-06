@@ -10,6 +10,7 @@
 // override it.
 import sharp from "sharp";
 import path from "node:path";
+import { responsive } from "@/utils/img";
 
 type Img = { src: string; alt?: string; caption?: string };
 interface Props {
@@ -38,13 +39,15 @@ const ratio = ratioProp ?? median;
 ---
 
 <div class="cmp not-prose zine-figure my-5" data-cmp style={panel ? `--cmp-panel: ${panel}` : undefined}>
-  <div class:list={["cmp-frame relative overflow-hidden rounded-xl border border-border", className]} style={`aspect-ratio: ${ratio.toFixed(4)}`}>
+  <div class:list={["cmp-frame img-r relative overflow-hidden border border-border", className]} style={`aspect-ratio: ${ratio.toFixed(4)}`}>
     <div class="cmp-track flex h-full" data-track>
       {
         images.map((img, i) => (
           <div class="cmp-cell h-full w-full flex-none" data-caption={img.caption ?? ""}>
             <img
-              src={img.src}
+              src={responsive(img.src).src}
+              srcset={responsive(img.src).srcset}
+              sizes="(min-width: 1152px) 1120px, 100vw"
               alt={img.alt ?? `Variant ${i + 1}`}
               class="h-full w-full object-contain"
               loading={i === 0 ? "eager" : "lazy"}
@@ -68,7 +71,7 @@ const ratio = ratioProp ?? median;
           aria-label={`Show image ${i + 1} of ${images.length}${img.caption ? `: ${img.caption}` : ""}`}
           aria-current={i === 0 ? "true" : "false"}
         >
-          <img src={img.src} alt="" loading="lazy" decoding="async" draggable={false} />
+          <img src={responsive(img.src).small} alt="" loading="lazy" decoding="async" draggable={false} />
         </button>
       ))
     }
@@ -199,7 +202,7 @@ const ratio = ratioProp ?? median;
     height: 2.75rem;
     padding: 0;
     overflow: hidden;
-    border-radius: 0.4rem;
+    border-radius: 3px;
     border: 1px solid var(--color-border);
     opacity: 0.55;
     cursor: pointer;
@@ -227,6 +230,6 @@ const ratio = ratioProp ?? median;
     font-size: 0.8rem;
     line-height: 1.5;
     font-style: italic;
-    color: color-mix(in srgb, currentColor 65%, transparent);
+    color: var(--color-muted-fg);
   }
 </style>

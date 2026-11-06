@@ -54,13 +54,13 @@ const isActive = (href: string) => {
         />
         <span class="flex flex-col gap-0.5">
           <span
-            class="text-xl leading-tight font-semibold tracking-tight sm:text-2xl"
+            class="text-xl leading-tight font-semibold sm:text-2xl"
             style="font-family: var(--font-site);"
           >
             Jasper Japp
           </span>
           <span
-            class="t-label opacity-50 transition-opacity group-hover:opacity-80"
+            class="t-label"
           >
             always be optimising
           </span>
@@ -88,7 +88,7 @@ const isActive = (href: string) => {
           id="menu-items"
           class:list={[
             /* Mobile: full-width column, polished card-like panel */
-            "mt-2 flex w-full flex-col gap-1 rounded-xl border border-border bg-muted/60 px-3 py-3 shadow-sm backdrop-blur-sm",
+            "mt-2 flex w-full flex-col gap-1 bg-muted px-3 py-3",
             /* Desktop: inline row, no panel */
             "hidden sm:mt-0 sm:flex sm:w-auto sm:flex-row sm:items-center sm:gap-x-1 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none",
           ]}
@@ -107,7 +107,7 @@ const isActive = (href: string) => {
           </li>
           <li>
             <a
-              href="/about"
+              href="/about/"
               class:list={[
                 "block rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:text-accent sm:rounded-md sm:px-2 sm:py-1",
                 { "active-nav text-accent": isActive("/about") },
@@ -119,7 +119,7 @@ const isActive = (href: string) => {
           </li>
           <li>
             <a
-              href="/experience"
+              href="/experience/"
               class:list={[
                 "block rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:text-accent sm:rounded-md sm:px-2 sm:py-1",
                 { "active-nav text-accent": isActive("/experience") },
@@ -131,7 +131,7 @@ const isActive = (href: string) => {
           </li>
           <li>
             <a
-              href="/contact"
+              href="/contact/"
               class:list={[
                 "block rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:text-accent sm:rounded-md sm:px-2 sm:py-1",
                 { "active-nav text-accent": isActive("/contact") },
@@ -157,7 +157,7 @@ const isActive = (href: string) => {
 
           <!-- Divider (mobile only) -->
           <li
-            class="my-1 border-t border-border/50 sm:hidden"
+            class="my-1 border-t border-border sm:hidden"
             aria-hidden="true"
           >
           </li>

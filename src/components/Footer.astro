@@ -11,7 +11,7 @@ const year = new Date().getFullYear();
     >
       <!-- Identity -->
       <span
-        class="text-base font-semibold tracking-tight"
+        class="text-base font-semibold"
         style="font-family: var(--font-site);"
       >
         Jasper Japp
@@ -24,25 +24,25 @@ const year = new Date().getFullYear();
       >
         <a
           href="/"
-          class="-my-2 inline-block py-2 text-sm text-foreground/60 no-underline transition-colors hover:text-accent"
+          class="-my-2 inline-block py-2 text-sm text-muted-fg no-underline transition-colors hover:text-accent"
         >
           Projects
         </a>
         <a
-          href="/about"
-          class="-my-2 inline-block py-2 text-sm text-foreground/60 no-underline transition-colors hover:text-accent"
+          href="/about/"
+          class="-my-2 inline-block py-2 text-sm text-muted-fg no-underline transition-colors hover:text-accent"
         >
           About
         </a>
         <a
-          href="/experience"
-          class="-my-2 inline-block py-2 text-sm text-foreground/60 no-underline transition-colors hover:text-accent"
+          href="/experience/"
+          class="-my-2 inline-block py-2 text-sm text-muted-fg no-underline transition-colors hover:text-accent"
         >
           Experience
         </a>
         <a
-          href="/contact"
-          class="-my-2 inline-block py-2 text-sm text-foreground/60 no-underline transition-colors hover:text-accent"
+          href="/contact/"
+          class="-my-2 inline-block py-2 text-sm text-muted-fg no-underline transition-colors hover:text-accent"
         >
           Contact
         </a>
@@ -52,7 +52,7 @@ const year = new Date().getFullYear();
               href={SITE.linkedinUrl}
               target="_blank"
               rel="noopener noreferrer"
-              class="-my-2 inline-block py-2 text-sm text-foreground/60 no-underline transition-colors hover:text-accent"
+              class="-my-2 inline-block py-2 text-sm text-muted-fg no-underline transition-colors hover:text-accent"
             >
               LinkedIn ↗
             </a>
@@ -62,8 +62,8 @@ const year = new Date().getFullYear();
     </div>
 
     <!-- Bottom row: copyright -->
-    <div class="mt-6 border-t border-border/50 pt-5">
-      <p class="t-label opacity-40">© {year} Jasper Japp</p>
+    <div class="mt-6">
+      <p class="t-label">© {year} Jasper Japp</p>
     </div>
   </div>
 </footer>

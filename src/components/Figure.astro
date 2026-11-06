@@ -14,7 +14,11 @@ interface Props {
   maxWidth?: string;
   caption?: string;
   lightbox?: boolean;
+  /** Hairline frame; defaults on for PNG/GIF/SVG (see utils/frame.ts) */
+  framed?: boolean;
 }
+import { isFramed } from "@/utils/frame";
+import { responsive } from "@/utils/img";
 
 const {
   src,
@@ -23,7 +27,13 @@ const {
   maxWidth = "none",
   caption,
   lightbox = true,
+  framed,
 } = Astro.props as Props;
+const hair = isFramed(src, framed);
+// Sized copies from scripts/gen-images.mjs; the browser picks by width
+const r = responsive(src);
+const remPx = /^([\d.]+)rem$/.exec(maxWidth);
+const sizes = remPx ? `(min-width: ${Math.round(+remPx[1] * 16)}px) ${Math.round(+remPx[1] * 16)}px, 100vw` : "(min-width: 1152px) 1120px, 100vw";
 
 const styleObj = { width, maxWidth, marginInline: "auto" };
 ---
@@ -34,20 +44,22 @@ const styleObj = { width, maxWidth, marginInline: "auto" };
       {/* Opens the shared #site-lightbox in Layout.astro */}
       <button
         type="button"
-        class="block w-full overflow-hidden rounded-xl border border-border p-0 m-0 bg-transparent
-               transition-colors hover:border-accent/50
-               focus-visible:outline-2 focus-visible:outline-dashed focus-visible:outline-accent"
-        data-lb-src={src}
+        class:list={["img-r block w-full overflow-hidden p-0 m-0 bg-transparent focus-visible:outline-2 focus-visible:outline-dashed focus-visible:outline-accent", { "img-hair": hair }]}
+        data-lb-src={r.large}
         data-lb-alt={alt}
         data-lb-caption={caption ?? ""}
         aria-label={alt ? `Open image: ${alt}` : "Open image"}
       >
         <img
-          src={src}
+          src={r.src}
+          srcset={r.srcset}
+          sizes={r.srcset ? sizes : undefined}
+          width={r.width}
+          height={r.height}
           alt={alt}
           loading="lazy"
           decoding="async"
-          class="w-full rounded-xl object-cover"
+          class="w-full object-cover"
         />
       </button>
 
@@ -60,11 +72,15 @@ const styleObj = { width, maxWidth, marginInline: "auto" };
   ) : (
     <>
       <img
-        src={src}
+        src={r.src}
+        srcset={r.srcset}
+        sizes={r.srcset ? sizes : undefined}
+        width={r.width}
+        height={r.height}
         alt={alt}
         loading="lazy"
         decoding="async"
-        class="w-full rounded-xl border border-border object-cover"
+        class:list={["img-r w-full object-cover", { "img-hair": hair }]}
       />
       {caption && (
         <figcaption class="zine-caption mt-2 text-left">
@@ -81,7 +97,7 @@ const styleObj = { width, maxWidth, marginInline: "auto" };
   .zine-caption {
     font-size: 0.8rem;
     line-height: 1.5;
-    color: color-mix(in srgb, currentColor 65%, transparent);
+    color: var(--color-muted-fg);
     font-style: italic;
   }
 </style>

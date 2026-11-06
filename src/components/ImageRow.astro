@@ -4,8 +4,12 @@
  *  - images: { src: string; alt?: string; caption?: string }[]
  *  - cols?: 2 | 3 (default 2)
  *  - lightbox?: boolean (default true)
+ * Each image may set `framed` to force the hairline on or off (see
+ * utils/frame.ts; PNG/GIF/SVG get it by default).
  */
-type Img = { src: string; alt?: string; caption?: string };
+import { isFramed } from "@/utils/frame";
+import { responsive } from "@/utils/img";
+type Img = { src: string; alt?: string; caption?: string; framed?: boolean };
 interface Props {
   images: Img[];
   cols?: 2 | 3;
@@ -14,6 +18,12 @@ interface Props {
 
 const { images = [], cols = 2, lightbox = true } = Astro.props as Props;
 const gridCols = cols === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2";
+function imgAttrs(src: string) {
+  const r = responsive(src);
+  return { src: r.src, srcset: r.srcset, sizes: r.srcset ? sizes : undefined, width: r.width, height: r.height };
+}
+// The row is at most 72rem wide; each image takes a column of it
+const sizes = cols === 3 ? "(min-width: 1152px) 370px, (min-width: 640px) 33vw, 100vw" : "(min-width: 1152px) 560px, (min-width: 640px) 50vw, 100vw";
 const uid = `row-${Math.random().toString(36).slice(2, 8)}`;
 ---
 
@@ -27,18 +37,16 @@ const uid = `row-${Math.random().toString(36).slice(2, 8)}`;
         <>
           {/* Opens the shared #site-lightbox in Layout.astro */}
           <button
-            class="block w-full overflow-hidden rounded-xl border border-border p-0 m-0 bg-transparent
-                   transition-colors hover:border-accent/50
-                   focus-visible:outline-2 focus-visible:outline-dashed focus-visible:outline-accent"
-            data-lb-src={img.src}
+            class:list={["img-r block w-full overflow-hidden p-0 m-0 bg-transparent focus-visible:outline-2 focus-visible:outline-dashed focus-visible:outline-accent", { "img-hair": isFramed(img.src, img.framed) }]}
+            data-lb-src={responsive(img.src).large}
             data-lb-alt={img.alt ?? ""}
             data-lb-caption={img.caption ?? ""}
             aria-label={img.alt ? `Open image: ${img.alt}` : `Open image ${i + 1}`}
           >
             <img
-              src={img.src}
+              {...imgAttrs(img.src)}
               alt={img.alt ?? ""}
-              class="w-full rounded-xl object-cover"
+              class="w-full object-cover"
               loading="lazy"
               decoding="async"
             />
@@ -53,9 +61,9 @@ const uid = `row-${Math.random().toString(36).slice(2, 8)}`;
       ) : (
         <>
           <img
-            src={img.src}
+            {...imgAttrs(img.src)}
             alt={img.alt ?? ""}
-            class="w-full rounded-xl border border-border object-cover"
+            class:list={["img-r w-full object-cover", { "img-hair": isFramed(img.src, img.framed) }]}
             loading="lazy"
             decoding="async"
           />
@@ -74,7 +82,7 @@ const uid = `row-${Math.random().toString(36).slice(2, 8)}`;
   .row-caption {
     font-size: 0.8rem;
     line-height: 1.5;
-    color: color-mix(in srgb, currentColor 65%, transparent);
+    color: var(--color-muted-fg);
     font-style: italic;
   }
 </style>

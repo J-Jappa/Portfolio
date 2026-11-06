@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from "astro:transitions";
+import PressNavigate from "@/components/PressNavigate.astro";
 import { PUBLIC_GOOGLE_SITE_VERIFICATION } from "astro:env/client";
 import { SITE } from "@/config";
 import Header from "@/components/Header.astro";
@@ -51,6 +52,7 @@ const structuredData = {
   lang={SITE.lang ?? "en"}
   class:list={["site-root", { "scroll-smooth": scrollSmooth }]}
   data-theme="dark"
+  transition:animate="none"
 >
   <head>
     <meta charset="UTF-8" />
@@ -58,13 +60,23 @@ const structuredData = {
     <link rel="canonical" href={canonicalURL} />
 
     <!-- Site font is Times New Roman (see --font-site in global.css).
-         Tinos is only fetched where Times New Roman isn't installed. -->
+         Tinos is only fetched where Times New Roman isn't installed. Its
+         stylesheet loads without blocking the first paint: Tinos is metric
+         compatible with Times, so a late swap doesn't move anything. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap"
+      />
+    </noscript>
     <meta name="generator" content={Astro.generator} />
 
     <!-- General Meta Tags -->
@@ -212,9 +224,9 @@ const structuredData = {
         document.addEventListener('astro:page-load', gcCountPage);
         document.addEventListener('astro:after-swap', gcCountPage);
 
-        // Simple click events
-        document.addEventListener('click', function (e) {
-          var el = e.target instanceof Element ? e.target.closest('a,button,[data-analytics]') : null;
+        // Simple click events. Also exposed for the press-to-navigate
+        // script, which swallows the click that follows an early navigation.
+        function countClick(el) {
           if (!el || !gcReady()) return;
 
           // Project cards
@@ -228,6 +240,10 @@ const structuredData = {
           if (el.tagName === 'A' && /linkedin\.com/i.test(el.href)) {
             window.goatcounter.count({ path: '/event/linkedin', title: 'LinkedIn Click', event: true });
           }
+        }
+        window.__countClick = countClick;
+        document.addEventListener('click', function (e) {
+          countClick(e.target instanceof Element ? e.target.closest('a,button,[data-analytics]') : null);
         });
       })();
     </script>
@@ -263,6 +279,25 @@ const structuredData = {
     <noscript>
       <img src="https://jasperjapp.goatcounter.com/count?p=/noscript" alt="" />
     </noscript>
+    <!-- Navigate on mouse press, not release (see PressNavigate.astro) -->
+    <PressNavigate />
+
+    <!-- Service worker (public/sw.js): keeps pages, scripts and images on
+         the device so repeat visits and clicks don't wait on the network.
+         Production only; the dev server reloads too often for it. -->
+    {
+      import.meta.env.PROD && (
+        <script is:inline>
+          if ("serviceWorker" in navigator) {
+            addEventListener("load", function () {
+              navigator.serviceWorker
+                .register("/sw.js", { updateViaCache: "none" })
+                .catch(function () {});
+            });
+          }
+        </script>
+      )
+    }
   </body>
 </html>
 
@@ -290,7 +325,7 @@ const structuredData = {
     min-width: 18rem;
     max-width: min(94vw, 74rem);
     overflow: hidden;
-    border-radius: 0.75rem;
+    border-radius: 3px;
     border: 1px solid var(--color-border);
     background: var(--color-background);
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
@@ -334,7 +369,7 @@ const structuredData = {
     font-size: 0.8rem;
     font-style: italic;
     text-align: center;
-    color: color-mix(in srgb, var(--color-foreground) 70%, transparent);
+    color: var(--color-muted-fg);
   }
   @keyframes site-lb-in {
     from {
