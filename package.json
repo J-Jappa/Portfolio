@@ -10,7 +10,7 @@
     "predev": "node scripts/gen-images.mjs",
     "dev": "astro dev",
     "prebuild": "node scripts/gen-images.mjs",
-    "build": "astro check && astro build ",
+    "build": "astro check && astro build && node scripts/prune-dist.mjs",
     "images": "node scripts/gen-images.mjs",
     "preview": "astro preview",
     "sync": "astro sync",

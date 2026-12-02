@@ -17,13 +17,14 @@ interface Props {
 }
 
 const { images = [], cols = 2, lightbox = true } = Astro.props as Props;
-const gridCols = cols === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2";
+// Side by side on phones too, so a row of photos doesn't become a tall stack
+const gridCols = cols === 3 ? "grid-cols-3" : "grid-cols-2";
 function imgAttrs(src: string) {
   const r = responsive(src);
   return { src: r.src, srcset: r.srcset, sizes: r.srcset ? sizes : undefined, width: r.width, height: r.height };
 }
 // The row is at most 72rem wide; each image takes a column of it
-const sizes = cols === 3 ? "(min-width: 1152px) 370px, (min-width: 640px) 33vw, 100vw" : "(min-width: 1152px) 560px, (min-width: 640px) 50vw, 100vw";
+const sizes = cols === 3 ? "(min-width: 1152px) 370px, 33vw" : "(min-width: 1152px) 560px, 50vw";
 const uid = `row-${Math.random().toString(36).slice(2, 8)}`;
 ---
 

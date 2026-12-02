@@ -40,13 +40,14 @@ const links = [
   </a>
 
   <div class="v2-bar">
-    <!-- Brand (docked). Hidden on home, where the hero carries it. -->
+    <!-- Brand (docked). On home the hero carries it, except on phones,
+         where it stays up here like every other page. -->
     <div class="v2-brand-slot">
       {
-        !isHome && (
+        (
           <a
             href="/"
-            class="v2-dock"
+            class:list={["v2-dock", { "v2-dock-home": isHome }]}
             aria-label="Jasper Japp, home"
             title="always be optimising"
           >
@@ -319,6 +320,9 @@ const links = [
     .v2-menu-btn {
       display: none;
     }
+    .v2-dock-home {
+      display: none;
+    }
   }
 
   /* Phones: the cells drop into a panel under the bar */
@@ -338,6 +342,7 @@ const links = [
       border-bottom: 1px solid var(--hair);
     }
     .v2-cells .v2-cell {
+      width: 100%;
       height: 52px;
       padding: 0 20px;
       border-left: 0;

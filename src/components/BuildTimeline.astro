@@ -137,6 +137,21 @@ const anchor = (p: number) => (p < 8 ? "left" : p > 92 ? "right" : "centre");
     font-size: 0.8rem;
     line-height: 1.25;
   }
+  /* Phones: the chart scrolls sideways, wide enough that the date labels
+     clear each other, with the lane names pinned on the left */
+  @media (max-width: 639px) {
+    .bt-grid {
+      min-width: 56rem;
+    }
+    .bt-lane-label,
+    .bt-axis-spacer {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      align-self: stretch;
+      background: var(--color-background);
+    }
+  }
   .bt-track {
     position: relative;
     height: 4.3rem;
