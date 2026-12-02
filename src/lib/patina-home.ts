@@ -19,6 +19,8 @@ export type PatinaOpts = {
   work?: HTMLElement | null;
   /** The nav bar. On load Monty is fitted between it and the first project. */
   header?: HTMLElement | null;
+  /** Phones: a box in the page that Monty sits in and scrolls with */
+  montyStage?: HTMLElement | null;
   stage: number;
   seed: number;
   season?: "auto" | "spring" | "summer" | "autumn" | "winter";
@@ -140,8 +142,10 @@ class PatinaHome {
     // first project. Scrolling down: it grows and drifts to the centre
     // behind the panels, and fades.
     const fit = this.fit(w, h), dist = 9;
-    const tg = { x: fit.x + (0.5 * w - fit.x) * p, y: fit.y + (0.5 * h - fit.y) * p, f: fit.f + (fit.fEnd - fit.f) * p, a: 0.5 + (0.22 - 0.5) * p };
-    if (!this.cur) this.cur = Object.assign({}, tg);
+    const tg = fit.follow
+      ? { x: fit.x, y: fit.y, f: fit.f, a: 0.5 }
+      : { x: fit.x + (0.5 * w - fit.x) * p, y: fit.y + (0.5 * h - fit.y) * p, f: fit.f + (fit.fEnd - fit.f) * p, a: 0.5 + (0.22 - 0.5) * p };
+    if (!this.cur || fit.follow) this.cur = Object.assign({}, tg);
     const c = this.cur, k = Math.min(1, dt * 0.005);
     c.x += (tg.x - c.x) * k; c.y += (tg.y - c.y) * k; c.f += (tg.f - c.f) * k; c.a += (tg.a - c.a) * k;
     if (!this.reduce) this.yaw += dt * 0.0001;
@@ -162,7 +166,7 @@ class PatinaHome {
     // Monty fades out once the work section has scrolled past
     let vis = 1;
     if (this.o.work) { const rb = this.o.work.getBoundingClientRect().bottom - cv.getBoundingClientRect().top; vis = Math.max(0, Math.min(1, (rb - h * 0.2) / (h * 0.45))); vis = vis * vis; }
-    ctx.globalAlpha = c.a * vis * (w < 700 ? 0.6 : 1); ctx.strokeStyle = "#D8D2C4"; ctx.lineWidth = 0.6; ctx.beginPath();
+    ctx.globalAlpha = c.a * vis * (w < 700 && !fit.follow ? 0.6 : 1); ctx.strokeStyle = "#D8D2C4"; ctx.lineWidth = 0.6; ctx.beginPath();
     const E = g.E;
     for (let e = 0; e < E.length; e += 2) { const a = E[e] * 2, b = E[e + 1] * 2; ctx.moveTo(P[a], P[a + 1]); ctx.lineTo(P[b], P[b + 1]); }
     ctx.stroke();
@@ -199,6 +203,21 @@ class PatinaHome {
     const top = hb + 24, bot = Math.min(wt, h) - 24;
     const gapH = Math.max(120, bot - top), bw = b.R - b.L, bh = b.D - b.U;
     let f, x, y;
+    // Phones with a stage: Monty has his own space between the intro and
+    // the first project, and scrolls with the page like a picture would
+    // (the canvas is in the page there, not fixed, so it scrolls natively;
+    // it only needs to reach down past the stage).
+    const st = this.o.montyStage;
+    if (w < 640 && st && st.offsetHeight > 0) {
+      const r = st.getBoundingClientRect(), cr = this.cv.getBoundingClientRect();
+      const need = Math.ceil(r.bottom - cr.top + 40) + "px";
+      if (this.cv.style.height !== need) this.cv.style.height = need;
+      f = Math.min((r.width * 0.92) / bw, (r.height * 0.9) / bh);
+      x = r.left - cr.left + r.width / 2 - (b.L + b.R) / 2 * f;
+      y = r.top - cr.top + r.height / 2 - (b.U + b.D) / 2 * f;
+      return { f: f, x: x, y: y, fEnd: f, follow: true };
+    }
+    if (this.cv.style.height) this.cv.style.height = "";
     if (w < 700) {
       // Phones: full width, along the bottom of the gap, behind the text
       f = Math.min((w * 0.92) / bw, (gapH * 0.5) / bh);

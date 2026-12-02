@@ -52,6 +52,9 @@ const strip = sorted.flatMap(p =>
   <div class="v2-home">
     <!-- Hero -->
     <div id="hero" class="v2-hero" aria-label="Introduction" role="region">
+      {/* Phones show the brand in the nav bar instead, so the page still
+          needs its heading there */}
+      <h1 class="v2-h1-phone sr-only">jasper japp</h1>
       <div class="v2-brand">
         <GlassPrism class="v2-prism" name="brand-mark" />
         <div class="v2-brand-text">
@@ -82,6 +85,9 @@ const strip = sorted.flatMap(p =>
         </p>
       </div>
     </div>
+
+    <!-- Phones: Monty's own space between the intro and the work -->
+    <div id="monty-stage" class="v2-monty-stage" aria-hidden="true"></div>
 
     <!-- Work: one glass panel per project, apart, so the growth shows
          through the gaps -->
@@ -287,6 +293,7 @@ const strip = sorted.flatMap(p =>
         mottoHost: document.getElementById("motto"),
         work: document.getElementById("work"),
         header: document.querySelector<HTMLElement>(".v2-header"),
+        montyStage: document.getElementById("monty-stage"),
         stage: Number(bg.dataset.stage || 0),
         seed: seedForToday(),
       })
@@ -402,11 +409,13 @@ const strip = sorted.flatMap(p =>
   }
 
   /* ── Work: glass panels ─────────────────────────────────────────── */
+  /* Wide gaps between the panels: room to breathe, and more of Monty and
+     the growth showing through */
   .v2-work {
     display: flex;
     flex-direction: column;
-    gap: 18px;
-    padding: 18px 0;
+    gap: clamp(40px, 6vw, 88px);
+    padding: clamp(24px, 3vw, 44px) 0;
   }
   .v2-band {
     position: relative;
@@ -475,7 +484,7 @@ const strip = sorted.flatMap(p =>
     gap: 24px 48px;
     max-width: 1320px;
     margin: 0 auto;
-    padding: clamp(28px, 3.4vw, 46px) clamp(20px, 5vw, 72px);
+    padding: clamp(32px, 4vw, 56px) clamp(20px, 5vw, 72px);
   }
   .v2-band-text {
     display: flex;
@@ -614,6 +623,67 @@ const strip = sorted.flatMap(p =>
     }
     .v2-band::before {
       display: none;
+    }
+  }
+
+  /* ── Phones ─────────────────────────────────────────────────────── */
+  .v2-monty-stage {
+    display: none;
+  }
+  .v2-h1-phone {
+    display: none;
+  }
+  @media (max-width: 639px) {
+    /* The brand lives in the nav bar, top left, as on every other page */
+    .v2-brand {
+      display: none;
+    }
+    .v2-h1-phone {
+      display: block;
+    }
+    .v2-hero {
+      min-height: 0;
+      padding-top: 28px;
+      padding-bottom: 8px;
+    }
+    /* Monty's canvas scrolls with the page here instead of staying put */
+    .v2-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+    .v2-monty-stage {
+      display: block;
+      height: 64vw;
+      margin: 8px 0 4px;
+    }
+    /* Cards read top to bottom: title, photos, summary, then the stat and
+       "open" */
+    .v2-band-in {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: stretch;
+      gap: 14px;
+    }
+    .v2-band-text {
+      display: contents;
+    }
+    .v2-band-title {
+      order: 1;
+    }
+    .v2-band-imgs {
+      order: 2;
+      flex: none;
+      align-self: stretch;
+      gap: 6px;
+    }
+    .v2-band-desc {
+      order: 3;
+      font-size: 17px;
+    }
+    .v2-band-foot {
+      order: 4;
+      margin-top: 0;
     }
   }
 </style>
