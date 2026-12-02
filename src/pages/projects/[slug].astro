@@ -32,33 +32,24 @@ const p = project.data;
 const year = yearOf(p.date);
 ---
 
-<Layout title={p.title} description={p.summary} ogImage={p.hero ?? undefined}>
-  <article class="max-w-none">
+<Layout title={p.title} description={p.summary} ogImage={p.hero ?? undefined} v2>
+  <article class="v2-project max-w-none">
     {/* ── Back link ──────────────────────────────────────────────── */}
-    <a
-      href="/"
-      class="group inline-flex items-center gap-1.5 py-1 text-sm text-muted-fg transition-colors hover:text-accent"
-    >
-      <span
-        aria-hidden="true"
-        class="transition-transform group-hover:-translate-x-0.5">←</span
-      >
-      <span class="u-ink">All projects</span>
+    <a href="/" class="v2-cellbtn" data-back-home data-no-press>
+      <span aria-hidden="true">←</span>
+      <span>All projects</span>
     </a>
 
     {/* ── Title + summary ──────────────────────────────────────── */}
     <header class="mt-5 mb-6">
-      <h1
-        class="text-3xl font-semibold text-foreground sm:text-4xl"
-        style="font-family: var(--font-site);"
-      >
+      <h1 class="v2-title text-foreground">
         {p.title}
       </h1>
-      <p class="mt-2 max-w-[65ch] text-base leading-relaxed text-foreground">
+      <p class="v2-summary mt-3 max-w-[60ch] text-foreground">
         {p.summary}
       </p>
       {/* One plain line of context in place of a boxed spec sheet */}
-      <p class="mt-3 max-w-[65ch] text-sm text-muted-fg">
+      <p class="v2-meta mt-3 max-w-[65ch] text-muted-fg">
         {[p.role, year].filter(Boolean).join(", ")}.
         {
           p.tags?.includes("Solar Racing") && (
@@ -155,17 +146,53 @@ const year = yearOf(p.date);
     {
       p.outcomes?.length > 0 && (
         <section class="mx-auto mt-10 max-w-2xl" aria-label="What came of it">
-          <h2
-            class="mb-3 text-xl font-semibold"
-            style="font-family: var(--font-site);"
-          >
+          <h2 class="v2-section-h mb-3">
             What came of it
           </h2>
-          <ul class="ml-5 list-disc space-y-2 text-base leading-relaxed marker:text-accent">
+          <ul class="v2-outcomes ml-5 list-disc space-y-2 leading-relaxed">
             {p.outcomes.map((o: string) => <li>{o}</li>)}
           </ul>
         </section>
       )
     }
+
+    {/* ── Ways out at the bottom ───────────────────────────────── */}
+    <nav class="v2-endnav mx-auto max-w-2xl" aria-label="Project">
+      <a href="/" class="v2-cellbtn" data-back-home data-no-press>
+        <span aria-hidden="true">←</span>
+        <span>All projects</span>
+      </a>
+      <button type="button" class="v2-cellbtn" data-to-top>
+        <span aria-hidden="true">↑</span>
+        <span>Back to top</span>
+      </button>
+    </nav>
   </article>
 </Layout>
+
+<script>
+  // "All projects" goes back when the last page was the work page, so the
+  // list comes back where it was left. Otherwise it is a plain link home.
+  // (The last and current paths are kept by the header, on every page.)
+  const PREV = "jj-prev-path";
+  function wire() {
+    document.querySelectorAll<HTMLAnchorElement>("[data-back-home]").forEach(a => {
+      a.addEventListener("click", e => {
+        let prev = null;
+        try { prev = sessionStorage.getItem(PREV); } catch {}
+        if (prev === "/" && history.length > 1) {
+          e.preventDefault();
+          history.back();
+        }
+      });
+    });
+    document.querySelectorAll<HTMLButtonElement>("[data-to-top]").forEach(b => {
+      b.addEventListener("click", () => {
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+      });
+    });
+  }
+  wire();
+  document.addEventListener("astro:after-swap", wire);
+</script>

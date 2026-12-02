@@ -52,19 +52,14 @@ const roles = [
 const cvHref = "/JasperJapp_CV.pdf"; // ensure this file is in /public
 ---
 
-<Layout title="Experience" description="Experience and CV">
+<Layout title="Experience" description="Experience and CV" v2>
   <!-- Page heading -->
   <div class="mb-10">
-    <h1
-      class="text-3xl font-semibold sm:text-4xl"
-      style="font-family: var(--font-site);"
-    >
-      Experience
-    </h1>
+    <h1 class="v2-title">experience</h1>
     <a
       href={cvHref}
-      class="mt-4 btn focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-dashed"
-      style="font-family: var(--font-site);"
+      class="mt-6 v2-key focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-dashed"
+      style="font-family: var(--font-ui);"
     >
       Download CV
     </a>
@@ -75,7 +70,7 @@ const cvHref = "/JasperJapp_CV.pdf"; // ensure this file is in /public
     <h2
       id="roles-heading"
       class="mb-4 text-lg font-semibold"
-      style="font-family: var(--font-site);"
+      style="font-family: var(--font-ui);"
     >
       Roles
     </h2>
@@ -96,7 +91,7 @@ const cvHref = "/JasperJapp_CV.pdf"; // ensure this file is in /public
                 <h3
                   id={`role-title-${i}`}
                   class="text-base font-semibold sm:text-lg"
-                  style="font-family: var(--font-site);"
+                  style="font-family: var(--font-ui);"
                 >
                   {r.title}
                 </h3>
@@ -121,7 +116,7 @@ const cvHref = "/JasperJapp_CV.pdf"; // ensure this file is in /public
     <h2
       id="edu-heading"
       class="mb-4 text-lg font-semibold"
-      style="font-family: var(--font-site);"
+      style="font-family: var(--font-ui);"
     >
       Education
     </h2>
@@ -129,7 +124,7 @@ const cvHref = "/JasperJapp_CV.pdf"; // ensure this file is in /public
     <div>
       <h3
         class="text-base font-semibold sm:text-lg"
-        style="font-family: var(--font-site);"
+        style="font-family: var(--font-ui);"
       >
         {education.uni}
       </h3>

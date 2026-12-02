@@ -2,15 +2,15 @@
 title: "Currawong"
 summary: "A pocket music player with a haptic dial that changes its feel on every screen. Designed, built and given as a gift in 23 days."
 date: "2026-10"
-hero: "/images/currawong/hero-bliss.jpg"
+hero: "/images/currawong/film-in-hand.jpg"
 # Card thumbnails, in order: design, build, finished
 images:
   - src: "/images/currawong/pcb-layout-landscape.png"
     alt: "KiCad layout of the Currawong v1.0 board"
   - src: "/images/currawong/pcb-populated-landscape.jpg"
     alt: "The first assembly of the v1.0 board with screen, dial and modules"
-  - src: "/images/currawong/hero-bliss.jpg"
-    alt: "The finished Currawong held up against the Windows XP Bliss wallpaper"
+  - src: "/images/currawong/film-in-hand.jpg"
+    alt: "The finished Currawong held in hand over grass, shot on black and white film"
 tags:
   - Embedded
   - PCB Design
@@ -40,7 +40,8 @@ import HapticDial from "@/components/HapticDial.astro";
 
 A pocket music player with a haptic dial. Streams Spotify, plays local FLAC, and outputs to wired headphones through a USB DAC or to Bluetooth headphones. A Raspberry Pi Zero W runs the audio and UI on a 1-bit Sharp memory LCD, and an ESP32-S3 drives a brushless motor as a software-defined dial.
 
-## At a glance
+<details class="glance">
+<summary>At a glance</summary>
 
 | | |
 | --- | --- |
@@ -52,6 +53,8 @@ A pocket music player with a haptic dial. Streams Spotify, plays local FLAC, and
 | Size | 76 × 158 × 37 mm, including the handle |
 | Build time | 23 days from the first parts order to handover, alongside full-time work |
 | Source | [github.com/J-Jappa/currawong](https://github.com/J-Jappa/currawong) |
+
+</details>
 
 ### How it sounds
 
@@ -288,5 +291,13 @@ Again on size, the motor stack. Being by far the tallest part, integrating the m
 I'd also explore different case manufacturing methods. I'm a strong believer that most FDM printing should be kept to prototypes, and because of that this feels a bit like a prototype. A clear resin case would look great here, and if Spotify was dropped, a CNC'd aluminium back case would also look gorgeous.
 
 The Pi software, dial firmware, KiCad project and case files are all on [GitHub](https://github.com/J-Jappa/currawong): software under MIT, hardware under CERN-OHL-P.
+
+<ImageRow
+  cols={2}
+  images={[
+    { src: "/images/currawong/film-field.jpg", alt: "Currawong lying in the grass of a park, gum trees on the ridge behind, on black and white film" },
+    { src: "/images/currawong/film-grass.jpg", alt: "Currawong from above, lying face up in the grass, on black and white film" },
+  ]}
+/>
 
 <PixelBranch flip />

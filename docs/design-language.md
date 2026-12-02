@@ -1,4 +1,52 @@
-# Design Language Reference: Technical Zine
+# Design Language Reference
+
+## 2.0 (redesign-2.0 branch)
+
+The home, the header, the footer and the about, experience and contact pages
+follow the 2.0 rules below. Project pages keep their own worlds for now, and
+the older notes further down still describe them. The design canvas (option
+G9) and the "Patina on jasperjapp.com" note in the Website project hold the
+full thinking.
+
+1. Engineered things are monochrome. Colour only comes from light and life:
+   the prism, the plants, the photos.
+2. Orange (`#FF4D00`, `--accent`) is feedback, not decoration. It only appears
+   when something responds to you: hover, focus, press.
+3. Type: display for names and titles at 20px and up (`--font-display`), IBM
+   Plex Mono for the interface (`--font-ui`), Piazzolla for my own writing
+   (`--font-writing`). No full stops on names.
+   - The display face is Tachyon (Adobe Fonts). Put the web project ID in
+     `adobeFontsKit` in `src/config.ts`; until then Michroma stands in.
+4. Every element has a job. No decorative HUD: no coordinates, rulers,
+   corner brackets or side dots.
+5. Hairlines, not borders (`--hair`, about 9% white). Square corners on
+   photos, buttons and panels.
+6. The prism (`GlassPrism.astro`) is mono at rest. Bring the pointer right
+   onto it (or tilt a phone) and each segment lights in its own colour.
+7. Patina, not ruin. The growth (`src/lib/patina-home.ts`, data in
+   `public/patina/`) steps forward one stage per finished project, Sydney's
+   season sets its colour, and the baked seed changes once a day.
+8. The motto grows on hover, focus and scroll.
+9. Projects keep their own worlds. The home is the garden.
+10. Nothing that measures you or performs for an algorithm.
+11. Navigation is a row of full-height cells. The current page fills white
+    and its text inverts. Hover fills, turns the text orange and lays an
+    orange line along the bottom.
+12. Home is the work. About and contact live on their own pages.
+13. Photo Earth (was PHOTO//SCOPE) isn't a project. It lives in the nav and on
+    its own page, an older part of the site in its green CRT world.
+14. Project panels are glass and sit apart so the growth shows through the
+    gaps. Crisp top edge. Hover is quick: the edge brightens and one glint
+    passes. A press turns both edges orange, crisp, no glow.
+15. The brand (prism, name, motto) lives big on home and docks small in the
+    header everywhere else. Changing page across home: the old page fades,
+    the brand travels (view transitions, see `global.css`), then the new page
+    arrives.
+
+---
+
+## Before 2.0: Technical Zine
+
 
 Concise reference for page agents. All utilities live in `src/styles/global.css`.
 

@@ -3,18 +3,15 @@ import { SITE } from "@/config";
 const year = new Date().getFullYear();
 ---
 
-<footer class="mt-12 w-full border-t border-border">
+<footer class="v2-footer relative z-[1] mt-12 w-full border-t border-border" style="max-width: none; border-color: var(--hair); font-family: var(--font-ui);">
   <div class="mx-auto max-w-app px-4 py-8">
     <!-- Top row: identity + nav -->
     <div
       class="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between"
     >
       <!-- Identity -->
-      <span
-        class="text-base font-semibold"
-        style="font-family: var(--font-site);"
-      >
-        Jasper Japp
+      <span class="text-base" style="font-family: var(--font-display);">
+        jasper japp
       </span>
 
       <!-- Footer nav -->
@@ -26,25 +23,25 @@ const year = new Date().getFullYear();
           href="/"
           class="-my-2 inline-block py-2 text-sm text-muted-fg no-underline transition-colors hover:text-accent"
         >
-          Projects
+          work
         </a>
         <a
           href="/about/"
           class="-my-2 inline-block py-2 text-sm text-muted-fg no-underline transition-colors hover:text-accent"
         >
-          About
+          about
         </a>
         <a
           href="/experience/"
           class="-my-2 inline-block py-2 text-sm text-muted-fg no-underline transition-colors hover:text-accent"
         >
-          Experience
+          experience
         </a>
         <a
           href="/contact/"
           class="-my-2 inline-block py-2 text-sm text-muted-fg no-underline transition-colors hover:text-accent"
         >
-          Contact
+          contact
         </a>
         {
           SITE.linkedinUrl && (
@@ -54,7 +51,7 @@ const year = new Date().getFullYear();
               rel="noopener noreferrer"
               class="-my-2 inline-block py-2 text-sm text-muted-fg no-underline transition-colors hover:text-accent"
             >
-              LinkedIn ↗
+              linkedin ↗
             </a>
           )
         }
@@ -63,7 +60,7 @@ const year = new Date().getFullYear();
 
     <!-- Bottom row: copyright -->
     <div class="mt-6">
-      <p class="t-label">© {year} Jasper Japp</p>
+      <p class="text-xs text-muted-fg">© {year} jasper japp · always be optimising</p>
     </div>
   </div>
 </footer>

@@ -9,7 +9,7 @@ My personal engineering portfolio: projects, write-ups, and a deliberately hidde
 - **Astro** static site generation, with **MDX** for project and writing content
 - **Tailwind CSS v4**
 - Light/dark theme, view transitions, and a sitemap
-- A hand-rolled 2D-canvas photography visualiser (the "PHOTO//SCOPE" wireframe globe) with no 3D library — see [`src/pages/photoscope.astro`](src/pages/photoscope.astro)
+- A hand-rolled 2D-canvas photography visualiser (the "Photo Earth" wireframe globe (was PHOTO//SCOPE)) with no 3D library — see [`src/pages/photo-earth.astro`](src/pages/photo-earth.astro)
 
 ## Getting started
 

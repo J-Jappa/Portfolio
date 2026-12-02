@@ -58,8 +58,8 @@ const ratio = ratioProp ?? median;
         ))
       }
     </div>
-    <button type="button" class="cmp-arrow cmp-prev" data-prev aria-label="Previous image">‹</button>
-    <button type="button" class="cmp-arrow cmp-next" data-next aria-label="Next image">›</button>
+    <button type="button" class="cmp-arrow cmp-prev v2-cellbtn" data-prev aria-label="Previous image">←</button>
+    <button type="button" class="cmp-arrow cmp-next v2-cellbtn" data-next aria-label="Next image">→</button>
   </div>
   <div class="cmp-thumbs" role="group" aria-label="Choose an image">
     {
@@ -163,33 +163,20 @@ const ratio = ratioProp ?? median;
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.1rem;
-    height: 2.1rem;
-    border-radius: 9999px;
-    border: 1px solid var(--color-border);
-    background: color-mix(in srgb, var(--color-background) 85%, transparent);
-    color: var(--color-foreground);
-    font-size: 1.25rem;
-    line-height: 1;
-    padding-bottom: 0.15rem;
-    cursor: pointer;
-    backdrop-filter: blur(2px);
-    transition:
-      color 0.15s ease,
-      border-color 0.15s ease;
+    width: 2.5rem;
+    padding: 0;
+    font-size: 0.9rem;
   }
-  .cmp-arrow:hover {
-    color: var(--color-accent);
-    border-color: color-mix(in srgb, var(--color-accent) 60%, transparent);
+  .cmp-arrow:active {
+    transform: translateY(-50%);
   }
   .cmp-prev {
-    left: 0.6rem;
+    left: 0;
+    border-left: 0;
   }
   .cmp-next {
-    right: 0.6rem;
+    right: 0;
+    border-right: 0;
   }
   .cmp-thumbs {
     display: flex;
@@ -202,7 +189,7 @@ const ratio = ratioProp ?? median;
     height: 2.75rem;
     padding: 0;
     overflow: hidden;
-    border-radius: 3px;
+    border-radius: 0;
     border: 1px solid var(--color-border);
     opacity: 0.55;
     cursor: pointer;
@@ -220,10 +207,11 @@ const ratio = ratioProp ?? median;
   .cmp-thumb:focus-visible {
     opacity: 0.9;
   }
+  /* The one showing: a white edge, like the selected tab */
   .cmp-thumb[aria-current="true"] {
     opacity: 1;
-    border-color: var(--color-accent);
-    box-shadow: 0 0 0 1px var(--color-accent);
+    border-color: #f2efe8;
+    box-shadow: 0 0 0 1px #f2efe8;
   }
   .cmp-cap {
     min-height: 1.4em;

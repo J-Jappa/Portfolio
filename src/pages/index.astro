@@ -2,8 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import { getCollection, type CollectionEntry } from "astro:content";
 import { thumbSrc } from "@/utils/thumbs";
-import CarWireframe from "@/components/CarWireframe.astro";
-import { isFramed } from "@/utils/frame";
+import GlassPrism from "@/components/GlassPrism.astro";
 
 const projects = (await getCollection(
   "projects",
@@ -25,8 +24,8 @@ const sorted = [...projects].sort((a, b) => {
   return db - da;
 });
 
-const featured = sorted.slice(0, 3);
-const rest = sorted.slice(3);
+// Growth steps forward one stage per finished project (12 stages)
+const stage = Math.min(12, sorted.length);
 
 // Every project image, for the shuffled strip near the bottom
 const strip = sorted.flatMap(p =>
@@ -43,129 +42,77 @@ const strip = sorted.flatMap(p =>
 <Layout
   title="Jasper Japp"
   description="Engineering portfolio of Jasper Japp: solar car aerodynamics, Currawong (a haptic-dial music player), carbon structures and bushfire detection."
+  bare
 >
-  <!-- Hero -->
-  <section
-    id="hero"
-    class="relative mb-20 flex flex-col gap-10 py-6 lg:mb-28 lg:flex-row lg:items-center lg:gap-12 lg:py-10"
-    aria-label="Introduction"
-  >
-    <!-- Blueprint-grid accent (desktop pointer; static touch/reduced-motion) -->
-    <div
-      id="hero-grid"
-      aria-hidden="true"
-      class="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl opacity-0 transition-opacity duration-500"
-    >
-      <canvas id="hero-canvas" class="h-full w-full"></canvas>
+  <!-- Monty, SC4, as a wireframe behind the page, with the patina growing
+       over it (src/lib/patina-home.ts) -->
+  <canvas id="patina-bg" class="v2-bg" aria-hidden="true" data-stage={stage}
+  ></canvas>
+
+  <div class="v2-home">
+    <!-- Hero -->
+    <div id="hero" class="v2-hero" aria-label="Introduction" role="region">
+      <div class="v2-brand">
+        <GlassPrism class="v2-prism" name="brand-mark" />
+        <div class="v2-brand-text">
+          <h1 class="v2-name" transition:name="brand-name">jasper japp</h1>
+          <div id="motto" class="v2-motto">
+            <span class="v2-motto-tx" transition:name="brand-motto">
+              <span id="motto-text" class="v2-motto-text">always be optimising</span>
+              <canvas id="motto-cv" class="v2-motto-cv" aria-hidden="true"></canvas>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* [check] Jasper's words from the old home page, lightly trimmed */}
+      <div class="v2-about">
+        <p>
+          Hey! I'm Jasper, thanks for stopping by. I'm an engineer based in
+          Sydney and I like working on a pretty wide range of things. If I keep
+          this updated, you'll see a bit of that here.
+        </p>
+        <p>
+          I spent the last few years studying and building solar powered cars to
+          race from Darwin to Adelaide. I worked on two of them, starting with
+          aerodynamics and then branching out into everything from composites to
+          mechanical design. The second car, SC4 (or Monty), is the wireframe
+          behind this page. These days I'm an Engineering Specialist at AirTrunk
+          here in Sydney.
+        </p>
+      </div>
     </div>
 
-    <!-- Text column -->
-    <div class="relative z-10 flex flex-col gap-5 lg:flex-1">
-      <!-- Alternatives Jasper has seen and passed on for now:
-           "Two solar cars, one carbon chassis and a sensor that can smell smoke."
-           "I like the problems where the physics fights back." -->
-      <h1
-        class="text-3xl leading-tight font-semibold text-foreground sm:text-4xl"
-        style="font-family: var(--font-site);"
-      >
-        Aerodynamics, carbon fibre and machine learning
-      </h1>
-
-      {/* [check] Jasper's draft, lightly edited */}
-      <p class="max-w-2xl text-lg leading-relaxed text-foreground">
-        Hey! I'm Jasper, thanks for stopping by. I'm an engineer based in
-        Sydney and I like working on a pretty wide range of things. If I keep
-        this updated, you'll see a bit of that here.
-      </p>
-      <p class="max-w-2xl text-lg leading-relaxed text-foreground">
-        I spent the last few years studying and building solar powered cars to
-        race from Darwin to Adelaide. I worked on two of them, starting with
-        aerodynamics and then branching out into everything from composites to
-        mechanical design. The second car, SC4 (or Monty), should be on the
-        right or just below this. Feel free to give it a spin.
-      </p>
-      <p class="max-w-2xl text-lg leading-relaxed text-foreground">
-        There's plenty more to look around, so click through a project, whether
-        it's <a
-          href="/projects/bushfire-detection/"
-          class="link"
-          >machine learning for bushfire detection</a
-        > or a <a
-          href="/projects/currawong/"
-          class="link"
-          >responsive MP3 player</a
-        >, or have a look at my <a
-          href="/photoscope/"
-          data-astro-reload
-          class="link"
-          >photography</a
-        >. Hopefully something here takes your fancy. These days I'm an
-        Engineering Specialist at AirTrunk here in Sydney.
-        <a
-          href="/about/"
-          class="link"
-          >More about me</a
-        > or <a
-          href="/contact/"
-          class="link"
-          >say hello</a
-        >.
-      </p>
-    </div>
-
-    <!-- Wireframe solar car: three.js x-ray of the CFD surface mesh
-         (decorative; the 3D chunk lazy-loads when visible) -->
-    <div class="relative z-10 lg:w-96 xl:w-[28rem]">
-      <CarWireframe
-        class="h-56 sm:h-64 xl:h-72"
-        caption="Monty, SC4. Drag to turn it."
-        captionBelow
-        intro
-      />
-    </div>
-  </section>
-
-  <!-- Selected work -->
-  <section class="mb-24" aria-labelledby="selected-heading">
-    <h2
-      id="selected-heading"
-      class="mb-8 text-xl font-semibold"
-      style="font-family: var(--font-site);"
-    >
-      Selected work
-    </h2>
-
-    <div class="flex flex-col gap-6" id="featured-list">
+    <!-- Work: one glass panel per project, apart, so the growth shows
+         through the gaps -->
+    <div id="work" class="v2-work" aria-label="Work" role="region">
       {
-        featured.map(p => (
-          <article>
-            <a
-              href={`/projects/${p.slug}/`}
-              class="group block card-hover rounded-2xl p-5 no-underline outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-dashed"
-              data-analytics="project"
-              data-project={p.slug}
-              data-title={p.data.title}
-            >
-              <h3
-                class="text-lg font-semibold"
-                style="font-family: var(--font-site);"
-              >
-                <span class="u-ink">{p.data.title}</span>
-              </h3>
-              <p class="mt-1 text-sm leading-relaxed text-muted-fg">
-                {p.data.summary}
-              </p>
-
+        sorted.map(p => (
+          <a
+            href={`/projects/${p.slug}/`}
+            class="v2-band"
+            data-analytics="project"
+            data-project={p.slug}
+            data-title={p.data.title}
+          >
+            <div class="v2-band-in">
+              <div class="v2-band-text">
+                <h2 class="v2-band-title">{p.data.title}</h2>
+                <p class="v2-band-desc">{p.data.summary}</p>
+                <div class="v2-band-foot">
+                  {p.data.stat ? <span>↳ {p.data.stat}</span> : <span />}
+                  <span class="v2-open">open ▸</span>
+                </div>
+              </div>
               {(p.data.images ?? []).length > 0 && (
-                <div class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <div class="v2-band-imgs">
                   {(p.data.images ?? [])
                     .slice(0, 3)
                     .map((img: { src: string; alt?: string }) => (
-                      <div class:list={["img-r aspect-video overflow-hidden", { "img-hair": isFramed(img.src) }]}>
+                      <div class="v2-band-img">
                         <img
                           src={thumbSrc(img.src)}
                           alt={img.alt ?? p.data.title}
-                          class="h-full w-full object-cover transition group-hover:brightness-105 group-hover:saturate-110"
                           loading="lazy"
                           decoding="async"
                         />
@@ -173,188 +120,58 @@ const strip = sorted.flatMap(p =>
                     ))}
                 </div>
               )}
-
-              {p.data.stat ? (
-                <p class="mt-3 font-serif text-sm tracking-wide text-accent-2">
-                  ↳ {p.data.stat}
-                </p>
-              ) : null}
-            </a>
-          </article>
+            </div>
+          </a>
         ))
       }
     </div>
-  </section>
 
-  <!-- All projects -->
-  {
-    rest.length > 0 && (
-      <section class="mb-24" aria-labelledby="all-projects-heading">
-        <h2
-          id="all-projects-heading"
-          class="mb-8 text-xl font-semibold"
-          style="font-family: var(--font-site);"
-        >
-          All projects
-        </h2>
-
-        <div
-          class="grid grid-cols-1 gap-4 lg:grid-cols-2"
-          id="all-projects-list"
-        >
-          {rest.map(p => (
-            <article>
-              <a
-                href={`/projects/${p.slug}/`}
-                class="group block h-full card-hover rounded-xl p-4 no-underline outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-dashed"
-                data-analytics="project"
-                data-project={p.slug}
-                data-title={p.data.title}
-              >
-                {/* Three thumbnails read as a story: concept, build, finished */}
-                {(p.data.images ?? []).length > 0 && (
-                  <div class="mb-3 grid grid-cols-3 gap-1.5">
-                    {(p.data.images ?? [])
-                      .slice(0, 3)
-                      .map((img: { src: string; alt?: string }) => (
-                        <div class:list={["img-r aspect-video overflow-hidden", { "img-hair": isFramed(img.src) }]}>
-                          <img
-                            src={thumbSrc(img.src)}
-                            alt={img.alt ?? p.data.title}
-                            class="h-full w-full object-cover transition group-hover:brightness-105 group-hover:saturate-110"
-                            loading="lazy"
-                            decoding="async"
-                          />
-                        </div>
-                      ))}
-                  </div>
-                )}
-
-                <h3
-                  class="text-base font-semibold"
-                  style="font-family: var(--font-site);"
-                >
-                  <span class="u-ink">{p.data.title}</span>
-                </h3>
-                <p class="mt-1 text-sm leading-relaxed text-muted-fg">
-                  {p.data.summary}
-                </p>
-
-                {p.data.stat ? (
-                  <p class="mt-2 font-serif text-sm tracking-wide text-accent-2">
-                    ↳ {p.data.stat}
-                  </p>
-                ) : null}
-              </a>
-            </article>
-          ))}
+    <!-- Build photos: every project photo, shuffled on each visit and
+         drifting sideways on its own (paused on hover, touch or focus) -->
+    <div class="v2-strip" aria-label="Build photos" role="region">
+      <div class="v2-strip-head">
+        <div class="v2-strip-btns" aria-hidden="true">
+          <button
+            type="button"
+            class="v2-cellbtn strip-btn"
+            data-strip-dir="-1"
+            title="Scroll back"
+          >
+            ←
+          </button>
+          <button
+            type="button"
+            class="v2-cellbtn strip-btn"
+            data-strip-dir="1"
+            title="Scroll forward"
+          >
+            →
+          </button>
         </div>
-      </section>
-    )
-  }
-
-  <!-- Build photos: every project photo, shuffled on each visit and
-       drifting sideways on its own (paused on hover, touch or focus) -->
-  <section class="mb-24" aria-labelledby="strip-heading">
-    <div class="mb-6 flex items-end justify-between gap-4">
-      <h2
-        id="strip-heading"
-        class="text-xl font-semibold"
-        style="font-family: var(--font-site);"
-      >
-        Build photos
-      </h2>
-      <div class="hidden shrink-0 gap-1 sm:flex" aria-hidden="true">
-        <button
-          type="button"
-          class="strip-btn"
-          data-strip-dir="-1"
-          title="Scroll back"
-        >
-          ←
-        </button>
-        <button
-          type="button"
-          class="strip-btn"
-          data-strip-dir="1"
-          title="Scroll forward"
-        >
-          →
-        </button>
       </div>
-    </div>
-    <ul
-      id="workshop-strip"
-      class="-mx-4 flex gap-3 overflow-x-auto px-4 pb-3"
-      style="scrollbar-width: thin;"
-    >
-      {
-        strip.map(s => (
-          <li class="w-64 shrink-0 sm:w-72">
-            <a
-              href={`/projects/${s.slug}/`}
-              class="group block no-underline"
-              title={s.title}
-            >
-              <div class:list={["img-r aspect-video overflow-hidden", { "img-hair": isFramed(s.orig) }]}>
+      <ul id="workshop-strip" class="v2-strip-list">
+        {
+          strip.map(s => (
+            <li>
+              <a href={`/projects/${s.slug}/`} class="block no-underline" title={s.title}>
                 <img
                   src={s.src}
                   alt={s.alt}
-                  class="h-full w-full object-cover"
                   loading="lazy"
                   decoding="async"
                 />
-              </div>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
-
-  <!-- Elsewhere -->
-  <section class="mb-4" aria-labelledby="elsewhere-heading">
-    <h2
-      id="elsewhere-heading"
-      class="mb-8 text-xl font-semibold"
-      style="font-family: var(--font-site);"
-    >
-      Elsewhere
-    </h2>
-
-    <div class="max-w-sm">
-      <!-- Photography: styled in PHOTO//SCOPE's own terminal aesthetic -->
-      <a
-        href="/photoscope/"
-        data-astro-reload
-        class="scope-card outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-dashed"
-        aria-label="PHOTO//SCOPE, film photography"
-      >
-        <p class="scope-card-label">Photography //</p>
-        <p class="scope-card-title">
-          <img
-            src="/logo.svg"
-            alt=""
-            class="scope-card-mark"
-            width="10"
-            height="18"
-          />
-          <span>PHOTO//SCOPE</span>
-        </p>
-        <p class="scope-card-sub">
-          Film photos plotted where they were shot. Mostly 35mm.
-        </p>
-      </a>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </div>
 
-    <p class="mt-5 text-sm text-muted-fg">
-      Or <a
-        href="/contact/"
-        class="link"
-        >get in touch</a
-      > about roles, projects or solar cars.
+    <p class="v2-contact-line">
+      Or <a href="/contact/" class="link">get in touch</a> about roles, projects
+      or solar cars.
     </p>
-  </section>
+  </div>
 </Layout>
 
 <script>
@@ -451,209 +268,352 @@ const strip = sorted.flatMap(p =>
   initStrip();
   document.addEventListener("astro:after-swap", initStrip);
 
-  /* ── Blueprint-grid hero accent ─────────────────────────────────── */
-  /*
-   * Renders a fine dotted grid on a canvas behind the hero text.
-   * Gently shifts offset with pointer on desktop; completely static on
-   * touch devices. Hidden under prefers-reduced-motion.
-   * No continuous rAF while idle: redraws only on pointermove,
-   * theme change, and resize (debounced).
-   */
-  function initHeroGrid() {
-    const section = document.getElementById("hero") as HTMLElement | null;
-    const wrapper = document.getElementById("hero-grid") as HTMLElement | null;
-    const canvas = document.getElementById(
-      "hero-canvas"
-    ) as HTMLCanvasElement | null;
-    if (!section || !wrapper || !canvas) return;
 
-    // Respect reduced-motion: leave hidden, don't wire up anything.
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (mq.matches) return;
+  /* ── Patina and the glass prism ─────────────────────────────────── */
+  import { mountPatinaHome, seedForToday } from "@/lib/patina-home";
+  import { mountGlassPrism } from "@/lib/glass-prism";
 
-    // Don't wire pointer effects on touch-primary devices.
-    const isTouch = window.matchMedia(
-      "(hover: none) and (pointer: coarse)"
-    ).matches;
-
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let offsetX = 0;
-    let offsetY = 0;
-    let rafId: number | null = null;
-
-    function getAccentColor(): string {
-      return getComputedStyle(document.documentElement)
-        .getPropertyValue("--accent")
-        .trim();
-    }
-
-    function drawGrid(ox: number, oy: number) {
-      const W = canvas!.width;
-      const H = canvas!.height;
-      ctx!.clearRect(0, 0, W, H);
-
-      const color = getAccentColor() || "#006cac";
-      ctx!.strokeStyle = color;
-      ctx!.globalAlpha = 0.07;
-      ctx!.lineWidth = 0.5;
-
-      const step = 28;
-      const startX = ((ox % step) + step) % step;
-      const startY = ((oy % step) + step) % step;
-
-      ctx!.beginPath();
-      for (let x = startX - step; x < W + step; x += step) {
-        ctx!.moveTo(x, 0);
-        ctx!.lineTo(x, H);
-      }
-      for (let y = startY - step; y < H + step; y += step) {
-        ctx!.moveTo(0, y);
-        ctx!.lineTo(W, y);
-      }
-      ctx!.stroke();
-
-      // Dot intersections
-      ctx!.globalAlpha = 0.12;
-      for (let x = startX - step; x < W + step; x += step) {
-        for (let y = startY - step; y < H + step; y += step) {
-          ctx!.beginPath();
-          ctx!.arc(x, y, 1.1, 0, Math.PI * 2);
-          ctx!.fillStyle = color;
-          ctx!.fill();
-        }
-      }
-      ctx!.globalAlpha = 1;
-    }
-
-    function resize() {
-      const rect = section!.getBoundingClientRect();
-      canvas!.width = rect.width;
-      canvas!.height = rect.height;
-      drawGrid(offsetX, offsetY);
-    }
-
-    // Fade in
-    wrapper.style.opacity = "1";
-
-    resize();
-
-    // Debounced resize
-    let resizeTimer: ReturnType<typeof setTimeout>;
-    window.addEventListener("resize", () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(resize, 120);
-    });
-
-    // Pointer move: desktop only, no continuous loop
-    if (!isTouch) {
-      section.addEventListener("pointermove", (e: PointerEvent) => {
-        if (e.pointerType === "touch") return;
-        const rect = section.getBoundingClientRect();
-        const cx = (e.clientX - rect.left) / rect.width - 0.5;
-        const cy = (e.clientY - rect.top) / rect.height - 0.5;
-        offsetX = cx * 18;
-        offsetY = cy * 18;
-        if (rafId !== null) cancelAnimationFrame(rafId);
-        rafId = requestAnimationFrame(() => {
-          drawGrid(offsetX, offsetY);
-          rafId = null;
-        });
-      });
-
-      section.addEventListener("pointerleave", () => {
-        offsetX = 0;
-        offsetY = 0;
-        if (rafId !== null) cancelAnimationFrame(rafId);
-        rafId = requestAnimationFrame(() => {
-          drawGrid(0, 0);
-          rafId = null;
-        });
-      });
-    }
-
-    // Redraw when theme changes (MutationObserver on html[data-theme])
-    const themeObserver = new MutationObserver(() => {
-      drawGrid(offsetX, offsetY);
-    });
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    });
+  let stops: (() => void)[] = [];
+  function initHome() {
+    stops.forEach(f => f());
+    stops = [];
+    const bg = document.getElementById("patina-bg") as HTMLCanvasElement | null;
+    if (!bg) return;
+    stops.push(
+      mountPatinaHome({
+        bg,
+        mottoCanvas: document.getElementById("motto-cv") as HTMLCanvasElement | null,
+        mottoSpan: document.getElementById("motto-text"),
+        mottoHost: document.getElementById("motto"),
+        work: document.getElementById("work"),
+        header: document.querySelector<HTMLElement>(".v2-header"),
+        stage: Number(bg.dataset.stage || 0),
+        seed: seedForToday(),
+      })
+    );
+    const prism = document.querySelector<HTMLElement>("[data-glass-prism]");
+    if (prism) stops.push(mountGlassPrism(prism));
   }
-
-  initHeroGrid();
-  document.addEventListener("astro:after-swap", initHeroGrid);
+  initHome();
+  document.addEventListener("astro:after-swap", initHome);
 </script>
 
 <style>
-  .strip-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    border: 0;
-    color: var(--color-muted-fg);
-    background: transparent;
-    font-size: 1.1rem;
-    transition: color 0.2s ease;
+  /* ── Background: Monty and the patina ───────────────────────────── */
+  .v2-bg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
   }
-  .strip-btn:hover,
-  .strip-btn:focus-visible {
-    color: var(--color-accent);
+  .v2-home {
+    position: relative;
+    z-index: 1;
+    font-family: var(--font-ui);
   }
 
-  /* PHOTO//SCOPE card: carries the terminal aesthetic of the page it
-     links to, deliberately breaking the site palette in both themes. */
-  .scope-card {
-    display: block;
-    padding: 1rem;
-    border-radius: 0.75rem;
-    border: 1px solid rgba(57, 255, 136, 0.28);
-    background: rgba(5, 11, 8, 0.92);
-    font-family:
-      ui-monospace, SFMono-Regular, Menlo, "Cascadia Code", monospace;
-    text-decoration: none;
-    transition:
-      border-color 0.25s ease,
-      box-shadow 0.25s ease;
-  }
-  .scope-card:hover,
-  .scope-card:focus-visible {
-    border-color: rgba(57, 255, 136, 0.7);
-    box-shadow:
-      0 0 18px rgba(57, 255, 136, 0.22),
-      inset 0 0 14px rgba(57, 255, 136, 0.05);
-  }
-  .scope-card-label {
-    margin-bottom: 0.5rem;
-    font-size: 0.58rem;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: rgba(77, 255, 155, 0.55);
-  }
-  .scope-card-title {
+  /* ── Hero ───────────────────────────────────────────────────────── */
+  .v2-hero {
     display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 26px;
+    min-height: min(760px, calc(100svh - 64px));
+    max-width: none;
+    margin: 0;
+    padding: 48px clamp(20px, 5vw, 72px) 96px;
+    box-sizing: border-box;
+  }
+  .v2-brand {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 7px;
-    font-size: 0.8rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: #4dff9b;
-    text-shadow: 0 0 6px rgba(57, 255, 136, 0.4);
+    gap: 20px clamp(20px, 3vw, 40px);
   }
-  .scope-card-sub {
-    margin-top: 0.5rem;
-    font-size: 0.68rem;
-    letter-spacing: 0.05em;
-    color: rgba(77, 255, 155, 0.5);
+  .v2-brand :global(.v2-prism) {
+    width: clamp(56px, 5.4vw, 80px);
   }
-  .scope-card-mark {
+  .v2-brand-text {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+  .v2-name {
+    align-self: flex-start;
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(34px, 6.2vw, 92px);
+    line-height: 1;
+    letter-spacing: 0.01em;
+    color: #f2efe8;
+    white-space: nowrap;
+  }
+  .v2-motto {
+    position: relative;
+    align-self: flex-start;
+    padding: 4px 2px;
+    font-size: clamp(20px, 2.2vw, 30px);
+    color: #cfcac0;
+    cursor: default;
+  }
+  /* The motto and its vines move together into the nav bar, so the box
+     that carries the view transition takes in the room the vines grow
+     into (padding), without taking up any more space (negative margin). */
+  .v2-motto-tx {
+    position: relative;
+    display: inline-block;
+    padding: 2.7em 3em;
+    margin: -2.7em -3em;
+    pointer-events: none;
+  }
+  .v2-motto-text {
+    position: relative;
+    display: inline-block;
+    line-height: 1.2;
+    white-space: nowrap;
+    pointer-events: auto;
+  }
+  .v2-motto-cv {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  @media (max-width: 899px) {
+    .v2-about {
+      max-width: 34em !important;
+    }
+  }
+  .v2-about {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9em;
+    max-width: min(32em, 44vw);
+    font-family: var(--font-writing);
+    font-weight: 400;
+    font-size: clamp(17px, 1.4vw, 20px);
+    line-height: 1.6;
+    color: #cfcac0;
+  }
+
+  /* ── Work: glass panels ─────────────────────────────────────────── */
+  .v2-work {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 18px 0;
+  }
+  .v2-band {
+    position: relative;
     display: block;
-    height: 15px;
-    width: auto;
-    filter: drop-shadow(0 0 4px rgba(57, 255, 136, 0.35));
+    overflow: hidden;
+    isolation: isolate;
+    color: var(--color-foreground);
+    text-decoration: none;
+    background-color: rgba(20, 20, 20, 0.58);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(233, 230, 223, 0.17);
+    border-bottom: 1px solid rgba(233, 230, 223, 0.07);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+    transition:
+      background-color 0.12s cubic-bezier(0.2, 0.8, 0.2, 1),
+      border-color 0.12s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  /* one glint across the glass on hover */
+  .v2-band::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(
+      104deg,
+      transparent 42%,
+      rgba(255, 255, 255, 0.06) 49%,
+      rgba(255, 255, 255, 0.11) 50%,
+      rgba(255, 255, 255, 0.06) 51%,
+      transparent 58%
+    );
+    transform: translateX(-110%);
+    will-change: transform;
+    backface-visibility: hidden;
+  }
+  .v2-band:hover::before {
+    transform: translateX(110%);
+    transition: transform 0.5s cubic-bezier(0.2, 0.75, 0.1, 1);
+  }
+  .v2-band:hover {
+    background-color: rgba(24, 24, 22, 0.68);
+    border-top-color: rgba(233, 230, 223, 0.38);
+    border-bottom-color: rgba(233, 230, 223, 0.16);
+  }
+  /* a press turns both edges orange, crisp, no glow */
+  .v2-band:active {
+    border-top-color: var(--color-accent);
+    border-bottom-color: var(--color-accent);
+    transition: none;
+  }
+  .v2-band:focus-visible {
+    outline: 1px solid var(--color-accent);
+    outline-offset: -1px;
+  }
+  .v2-band-in {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    /* Text and photos share a row height, so "open" always sits on the
+       same line: the bottom of the photos, or of the text if it runs
+       longer */
+    align-items: stretch;
+    gap: 24px 48px;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: clamp(28px, 3.4vw, 46px) clamp(20px, 5vw, 72px);
+  }
+  .v2-band-text {
+    display: flex;
+    flex: 1 1 360px;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .v2-band-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(20px, 1.8vw, 24px);
+    line-height: 1.3;
+    letter-spacing: 0.01em;
+    color: #f2efe8;
+  }
+  .v2-band-desc {
+    margin: 0;
+    font-family: var(--font-writing);
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 1.55;
+    color: #cfcac0;
+  }
+  .v2-band-foot {
+    margin-top: auto;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px 24px;
+    padding-top: 4px;
+    font-size: 13px;
+    color: #b9b3a8;
+  }
+  /* A long stat wraps in its own column; "open" keeps its place */
+  .v2-band-foot > span:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .v2-open {
+    display: inline-block;
+    flex: none;
+    white-space: nowrap;
+    color: var(--color-muted-fg);
+    transition:
+      transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1),
+      color 0.12s ease;
+  }
+  .v2-band:hover .v2-open {
+    color: var(--color-accent);
+    transform: translateX(4px);
+  }
+  .v2-band-imgs {
+    display: grid;
+    flex: 1.7 1 520px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    align-self: flex-start;
+    min-width: 0;
+  }
+  .v2-band-img {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #222;
+  }
+  .v2-band-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* ── Build photos ───────────────────────────────────────────────── */
+  .v2-strip {
+    padding: clamp(32px, 4vw, 48px) 0 clamp(24px, 3vw, 40px);
+  }
+  .v2-strip-head {
+    display: flex;
+    justify-content: flex-end;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 clamp(20px, 5vw, 72px) 14px;
+  }
+  .v2-strip-btns {
+    display: none;
+    gap: 8px;
+  }
+  @media (min-width: 640px) {
+    .v2-strip-btns {
+      display: flex;
+    }
+  }
+  .strip-btn {
+    width: 40px;
+    min-height: 40px;
+    padding: 0;
+    font-size: 15px;
+  }
+  .v2-strip-list {
+    display: flex;
+    gap: 12px;
+    margin: 0;
+    padding: 0 clamp(20px, 5vw, 72px) 6px;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+  }
+  .v2-strip-list::-webkit-scrollbar {
+    display: none;
+  }
+  .v2-strip-list li {
+    flex: none;
+    width: clamp(220px, 24vw, 340px);
+  }
+  .v2-strip-list img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: #222;
+  }
+  .v2-contact-line {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 8px clamp(20px, 5vw, 72px) 8px;
+    font-family: var(--font-writing);
+    font-weight: 400;
+    font-size: 19px;
+    line-height: 1.6;
+    color: #cfcac0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .v2-band,
+    .v2-open {
+      transition: none;
+    }
+    .v2-band::before {
+      display: none;
+    }
   }
 </style>

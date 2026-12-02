@@ -19,6 +19,8 @@
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return false;
     if (a.target && a.target !== "_self") return false;
     if (a.hasAttribute("download") || a.hasAttribute("data-astro-reload")) return false;
+    // Links that decide on click where to go (e.g. back to the work list)
+    if (a.hasAttribute("data-no-press")) return false;
     const url = new URL(a.href, location.href);
     if (url.origin !== location.origin || SKIP.test(url.pathname)) return false;
     // Same page: leave in-page anchors and reloads to the browser
