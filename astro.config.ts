@@ -15,9 +15,19 @@ import { transformerFileName } from "./src/utils/transformers/fileName";
 // https://astro.build/config
 export default defineConfig({
   site: "https://jasperjapp.com",
-  // The globe used to live at /photographyglobe/; keep old links working.
+  // The globe used to live at /photographyglobe/, then /photoscope/ (as
+  // PHOTO//SCOPE). It is Photo Earth now; keep old links working.
   redirects: {
-    "/photographyglobe": "/photoscope",
+    "/photographyglobe": "/photo-earth",
+    "/photoscope": "/photo-earth",
+  },
+  // Fetch pages ahead of the click. Every internal link is fetched as it
+  // scrolls into view (skipped on Save-Data and 2G), so by the time
+  // someone clicks, the next page is already here and the client router
+  // swaps it in at once.
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: "viewport",
   },
   integrations: [
     sitemap({
@@ -25,7 +35,7 @@ export default defineConfig({
       // here (and the `noindex` in HiddenLayout) when you're ready to launch.
       filter: page => {
         // Keep the hidden/unlaunched pages out of the sitemap.
-        const hidden = ["/writings", "/photography", "/photoscope"];
+        const hidden = ["/writings", "/photography", "/photo-earth"];
         const { pathname } = new URL(page);
         return !hidden.some(h => pathname.startsWith(h));
       },

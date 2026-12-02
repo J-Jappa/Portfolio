@@ -11,7 +11,7 @@ const { src, poster, label = "Video", type = "video/mp4" } = Astro.props;
 ---
 
 <div
-  class="site-video not-prose group relative my-5 overflow-hidden rounded-xl border border-border"
+  class="site-video not-prose group relative my-5 overflow-hidden img-r"
 >
   <video preload="metadata" poster={poster} playsinline class="block w-full">
     <source src={src} type={type} />

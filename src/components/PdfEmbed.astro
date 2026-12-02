@@ -17,12 +17,12 @@ const { src, title, class: className = "h-[75vh] min-h-96" } = Astro.props;
     type="application/pdf"
     title={title}
     class:list={[
-      "hidden w-full rounded-xl border border-border sm:block",
+      "hidden w-full img-r img-hair sm:block",
       className,
     ]}
   >
     <div
-      class="flex h-full items-center justify-center p-8 text-center text-sm opacity-75"
+      class="flex h-full items-center justify-center p-8 text-center text-sm text-muted-fg"
     >
       This browser does not show PDFs inline. Use the link below instead.
     </div>
@@ -32,7 +32,7 @@ const { src, title, class: className = "h-[75vh] min-h-96" } = Astro.props;
       href={src}
       target="_blank"
       rel="noopener"
-      class="inline-flex items-center gap-2 rounded-lg border border-accent/40 bg-accent/5 px-5 py-2.5 text-sm font-medium text-accent no-underline transition-colors hover:border-accent/70 hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-dashed"
+      class="btn focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-dashed"
     >
       Open the thesis (PDF)
     </a>

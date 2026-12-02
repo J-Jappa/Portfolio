@@ -12,6 +12,9 @@ html[data-theme="light"] {
   --accent-2: #b45309;
   --muted: #eceae6;
   --border: #e2dfd8;
+  /* Secondary text (captions, dates, meta): one solid tone per theme
+     instead of scattered opacities */
+  --muted-fg: #6e6d6b;
   /* Site typeface: the one place to change it. Tinos (loaded in
      Layout.astro) is a metric match for phones without Times New Roman.
      Previous: "EB Garamond", ui-serif, Georgia, serif (at 106.25% below) */
@@ -19,12 +22,26 @@ html[data-theme="light"] {
 }
 
 html[data-theme="dark"] {
-  --background: #0f1420;
-  --foreground: #e8ebf2;
-  --accent: #ff8c20;
-  --accent-2: #6ee7a8;
-  --muted: #1a2130;
-  --border: #2a3145;
+  /* 2.0: dark and monochrome. Colour only comes from light and life (the
+     prism, the plants, the photos). Orange is feedback, not decoration. */
+  --background: #141414;
+  --foreground: #e9e6df;
+  --accent: #ff4d00;
+  --accent-2: #b9b3a8;
+  --muted: #1c1b19;
+  --border: #2a2927;
+  --muted-fg: #8f8a80;
+}
+
+/* 2.0 type: display for names and titles (20px and up), mono for the
+   interface, Piazzolla for my own writing. Tachyon comes from Adobe Fonts:
+   put the web project ID in SITE.adobeFontsKit (src/config.ts). Until then
+   Michroma (Google Fonts) stands in. */
+:root {
+  --font-display: "tachyon", "Michroma", ui-sans-serif, sans-serif;
+  --font-ui: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-writing: "calvino", "Piazzolla", Georgia, "Times New Roman", serif;
+  --hair: rgba(233, 230, 223, 0.09);
 }
 
 /* Make tokens available as Tailwind colours */
@@ -35,7 +52,11 @@ html[data-theme="dark"] {
   --color-accent-2: var(--accent-2);
   --color-muted: var(--muted);
   --color-border: var(--border);
+  --color-muted-fg: var(--muted-fg);
   --font-serif: var(--font-site);
+  --font-display: var(--font-display);
+  --font-ui: var(--font-ui);
+  --font-writing: var(--font-writing);
 }
 
 /* ── Base reset / defaults ───────────────────────────────────────────── */
@@ -85,8 +106,60 @@ html[data-theme="dark"] {
   font-weight: 400;
   letter-spacing: 0;
   text-transform: none;
-  color: color-mix(in srgb, var(--color-foreground) 65%, transparent);
+  color: var(--color-muted-fg);
   line-height: 1.4;
+}
+
+/* ── Image corners ───────────────────────────────────────────────────── */
+/* 3 px on every image. Photos sit bare; screenshots, renders and UI    */
+/* captures (PNG/GIF/SVG, or framed) add .img-hair so white ones keep   */
+/* their edge in light mode. See isFramed() in src/utils/frame.ts.      */
+@utility img-r {
+  border-radius: 0; /* 2.0: square corners */
+}
+@utility img-hair {
+  border: 1px solid var(--color-border);
+}
+
+/* ── Link recipe ─────────────────────────────────────────────────────── */
+/* .link — text colour with a fine muted underline; accent on hover.    */
+@utility link {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--color-muted-fg);
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
+  &:hover,
+  &:focus-visible {
+    color: var(--color-accent);
+    text-decoration-color: var(--color-accent);
+  }
+}
+
+/* ── Button recipe ───────────────────────────────────────────────────── */
+/* .btn — the one button: accent hairline and text, fills on hover.     */
+/* No tints or alpha borders.                                           */
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--color-accent);
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-accent);
+  text-decoration: none;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
+  &:hover,
+  &:focus-visible {
+    background-color: var(--color-accent);
+    color: var(--color-background);
+  }
 }
 
 /* ── Card recipe ─────────────────────────────────────────────────────── */
@@ -118,26 +191,6 @@ html[data-theme="dark"] .card-hover {
     var(--color-background) 85%,
     var(--color-muted) 15%
   );
-}
-
-/* ── Animated underline — nav links ──────────────────────────────────── */
-/* .scope-link excluded: the PHOTO//SCOPE pill has its own solid
-   background, which this gradient shorthand would wipe out. */
-#nav-menu a:not(.scope-link) {
-  text-decoration: none;
-  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0
-    1.5px;
-  transition: background-size 0.22s ease;
-  padding-bottom: 2px;
-}
-
-#nav-menu a:hover:not(.scope-link),
-#nav-menu a.active-nav {
-  background-size: 100% 1.5px;
-}
-
-#nav-menu a.active-nav {
-  color: var(--color-accent);
 }
 
 /* ── Ink underline utility ───────────────────────────────────────────── */
@@ -191,4 +244,365 @@ dialog[data-lightbox][open] {
 
 dialog[data-lightbox]::backdrop {
   background: rgba(0, 0, 0, 0.7);
+}
+
+
+/* ══ 2.0 ═════════════════════════════════════════════════════════════
+   Shared pieces of the redesign. See docs/design-language.md. */
+
+/* Page titles on the inner pages */
+.v2-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+.v2-sub {
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+  color: var(--color-muted-fg);
+}
+.v2-writing {
+  font-family: var(--font-writing);
+  font-weight: 400;
+}
+.v2-writing p,
+.v2 .app-prose p {
+  font-family: var(--font-writing);
+  font-weight: 400;
+}
+.v2 .app-prose {
+  font-size: 1.1rem;
+}
+.v2 .app-prose h2,
+.v2 .app-prose h3 {
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+  color: var(--color-muted-fg);
+}
+.v2 .btn,
+.v2-btn {
+  font-family: var(--font-ui);
+  border-radius: 0;
+}
+
+/* Buttons that give when pressed */
+.v2-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.6rem;
+  padding: 0 1.2rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--color-muted);
+  color: var(--color-foreground);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  text-decoration: none;
+  box-shadow:
+    0 2px 0 #050505,
+    inset 0 0 0 0.5px rgba(233, 230, 223, 0.18);
+  transition:
+    transform 0.07s ease,
+    box-shadow 0.07s ease,
+    color 0.15s ease;
+}
+.v2-key:hover,
+.v2-key:focus-visible {
+  color: var(--color-accent);
+}
+.v2-key:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 0 0 #050505,
+    inset 0 0 0 0.5px rgba(233, 230, 223, 0.18);
+}
+
+/* ── Brand move between pages ────────────────────────────────────────
+   On home the prism, name and motto sit big in the hero; on every other
+   page they dock small in the header. They share view-transition names,
+   so the client router moves them. Order: the old page fades out, the
+   brand travels, then the new page arrives. Only when the brand moves;
+   other page changes stay instant as before. */
+@keyframes v2-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes v2-in {
+  from {
+    opacity: 0;
+  }
+}
+/* The page itself carries the view-transition name "page" (Layout.astro) */
+html[data-vt="brand"]::view-transition-old(page) {
+  animation: v2-out 180ms ease-out both !important;
+}
+html[data-vt="brand"]::view-transition-new(page) {
+  animation: v2-in 320ms ease 520ms both !important;
+}
+/* The header stays put and simply shows the new page's tabs */
+html[data-vt="brand"]::view-transition-old(site-header) {
+  animation: none !important;
+  opacity: 0 !important;
+}
+html[data-vt="brand"]::view-transition-new(site-header),
+html[data-vt="brand"]::view-transition-group(site-header) {
+  animation: none !important;
+}
+html[data-vt="brand"]::view-transition-group(brand-mark),
+html[data-vt="brand"]::view-transition-group(brand-name),
+html[data-vt="brand"]::view-transition-group(brand-motto) {
+  animation-duration: 640ms !important;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+  /* Paint above the header snapshot, otherwise the header covers the
+     dock while it lands and the brand pops in when the transition ends */
+  z-index: 2;
+}
+html[data-vt="brand"]::view-transition-old(brand-mark),
+html[data-vt="brand"]::view-transition-new(brand-mark),
+html[data-vt="brand"]::view-transition-old(brand-name),
+html[data-vt="brand"]::view-transition-new(brand-name),
+html[data-vt="brand"]::view-transition-old(brand-motto),
+html[data-vt="brand"]::view-transition-new(brand-motto) {
+  animation-duration: 640ms !important;
+  height: 100%;
+  object-fit: fill;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-vt="brand"]::view-transition-group(*),
+  html[data-vt="brand"]::view-transition-old(*),
+  html[data-vt="brand"]::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Inner pages on the 2.0 type: section headings as quiet interface
+   labels, prose in Piazzolla */
+main.v2 h2 {
+  font-family: var(--font-ui) !important;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+  color: var(--color-muted-fg);
+}
+main.v2 h3 {
+  font-family: var(--font-ui) !important;
+  font-weight: 500;
+}
+main.v2 .t-label {
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-size: 0.78rem;
+}
+main.v2 .v2-title {
+  margin-bottom: 0.25rem;
+}
+main.v2 li,
+main.v2 p.text-sm,
+main.v2 p.text-foreground {
+  font-family: var(--font-writing);
+  font-weight: 400;
+}
+
+/* Project pages on the 2.0 type. A light pass over the old layout: the
+   title in the display face, interface bits in Plex Mono, the writing in
+   Piazzolla. Anything inside that still asks for the old site font gets
+   the interface face instead. */
+.v2-project {
+  --font-site: var(--font-ui);
+  --font-serif: var(--font-ui);
+  font-family: var(--font-ui);
+}
+.v2-project .v2-summary {
+  font-family: var(--font-writing);
+  font-weight: 400;
+  font-size: 1.15rem;
+  line-height: 1.6;
+}
+.v2-project .v2-meta {
+  font-family: var(--font-ui) !important;
+  font-size: 0.78rem;
+  line-height: 1.7;
+}
+.v2-project .project-prose p,
+.v2-project .project-prose li,
+.v2-project .project-prose td,
+.v2-project .v2-outcomes li {
+  font-family: var(--font-writing);
+  font-weight: 400;
+}
+.v2-project .project-prose p,
+.v2-project .project-prose li,
+.v2-project .v2-outcomes li {
+  font-size: 1.08rem;
+  line-height: 1.75;
+}
+.v2-project .project-prose li::marker,
+.v2-project .v2-outcomes li::marker {
+  color: var(--color-muted-fg);
+}
+/* Sections open on a hairline, the heading as an interface label */
+.v2-project .project-prose h2,
+.v2-project .v2-section-h {
+  margin-top: 3.5rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--hair);
+  font-size: 0.95rem;
+  color: var(--color-foreground);
+}
+.v2-project .project-prose h3 {
+  margin-top: 2.2rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+  color: var(--color-muted-fg);
+}
+/* Tables: labels in mono, the rest in the writing face */
+.v2-project .project-prose th,
+.v2-project .project-prose td:first-child {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 0.8rem;
+}
+.v2-project .project-prose th {
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+  color: var(--color-muted-fg);
+}
+.v2-project .project-prose td {
+  font-size: 0.95rem;
+}
+/* Captions read as labels, not as more writing */
+main.v2 .zine-caption,
+main.v2 .row-caption,
+main.v2 .cmp-cap {
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-size: 0.75rem;
+  color: var(--color-muted-fg);
+}
+
+/* Cell buttons: the nav bar's cells, as a button. For moving around (back,
+   top, image arrows). Hover fills and turns orange with a line along the
+   bottom, press inverts like the selected tab. The raised .v2-key stays
+   for actions (download, send). */
+.v2-cellbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border: 1px solid rgba(233, 230, 223, 0.16);
+  border-radius: 0;
+  background: rgba(20, 20, 20, 0.72);
+  color: #b9b3a8;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+.v2-cellbtn:hover,
+.v2-cellbtn:focus-visible {
+  background: rgba(46, 45, 43, 0.92);
+  color: var(--color-accent);
+  box-shadow: inset 0 -2px 0 var(--color-accent);
+  outline: none;
+}
+.v2-cellbtn:active {
+  background: #f2efe8;
+  color: #141414;
+  box-shadow: none;
+  transition: none;
+}
+
+/* Bottom of a project: back to the work, or back up the page */
+.v2-endnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 3.5rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--hair);
+}
+
+/* At a glance: the spec table folds away so the write-up leads */
+.v2-project .glance {
+  max-width: 42rem;
+  margin: 1.6rem auto 0;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+}
+.v2-project .glance > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.6rem;
+  padding: 0 0.2rem;
+  list-style: none;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+  color: var(--color-muted-fg);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+.v2-project .glance > summary::-webkit-details-marker {
+  display: none;
+}
+.v2-project .glance > summary::before {
+  content: "▸";
+  font-size: 0.7rem;
+  transition: transform 0.15s ease;
+}
+.v2-project .glance[open] > summary::before {
+  transform: rotate(90deg);
+}
+.v2-project .glance > summary:hover,
+.v2-project .glance > summary:focus-visible {
+  background: rgba(233, 230, 223, 0.06);
+  color: var(--color-accent);
+  outline: none;
+}
+.v2-project .glance table {
+  width: 100%;
+  margin: 0.2rem 0 0.8rem;
+}
+.v2-project .glance thead {
+  display: none;
+}
+.v2-project .glance td {
+  padding: 0.45rem 0.2rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  vertical-align: top;
+}
+.v2-project .glance td:first-child {
+  width: 7.5rem;
+  font-size: 0.75rem;
+  color: var(--color-muted-fg);
+}
+.v2-project .glance td,
+.v2-project .glance th,
+.v2-project .glance tr {
+  border-color: var(--hair) !important;
 }

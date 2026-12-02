@@ -1,0 +1,53 @@
+---
+// Starts a page change when the mouse button goes down on a link, rather
+// than when it comes back up, as McMaster-Carr does. A click takes roughly
+// 80 to 120 ms between press and release, and the next page is usually
+// already prefetched, so the new page is often on screen by the time the
+// button is released. Mouse only: on touch a press may be the start of a
+// scroll. Keyboard, middle-click and modified clicks behave as normal.
+---
+
+<script>
+  import { navigate } from "astro:transitions/client";
+
+  const SKIP = /\.(pdf|zip|jpe?g|png|gif|webp|avif|svg|mp4|webm)$/i;
+  let swallowUntil = 0;
+  let pressed: HTMLAnchorElement | null = null;
+
+  function eligible(a: HTMLAnchorElement, e: PointerEvent) {
+    if (e.pointerType !== "mouse" || e.button !== 0) return false;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return false;
+    if (a.target && a.target !== "_self") return false;
+    if (a.hasAttribute("download") || a.hasAttribute("data-astro-reload")) return false;
+    // Links that decide on click where to go (e.g. back to the work list)
+    if (a.hasAttribute("data-no-press")) return false;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || SKIP.test(url.pathname)) return false;
+    // Same page: leave in-page anchors and reloads to the browser
+    if (url.pathname === location.pathname && url.search === location.search) return false;
+    return true;
+  }
+
+  document.addEventListener("pointerdown", e => {
+    const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+    if (!a || !eligible(a, e)) return;
+    pressed = a;
+    swallowUntil = performance.now() + 1500;
+    // Count it now: once the page swaps, the release may not produce a click
+    (window as unknown as { __countClick?: (el: Element) => void }).__countClick?.(a);
+    navigate(a.href);
+  });
+
+  // The release that follows may land on whatever is now under the
+  // pointer, possibly on the new page: cancel it (it was counted above)
+  window.addEventListener(
+    "click",
+    e => {
+      if (!pressed || performance.now() > swallowUntil) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      pressed = null;
+    },
+    true
+  );
+</script>

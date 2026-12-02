@@ -30,3 +30,7 @@ ssh-server/host_key.pub
 # pagefind
 
 public/pagefind
+# Responsive image copies and their manifest (scripts/gen-images.mjs makes
+# them before dev and build; the deploy workflow caches them)
+public/opt/
+src/data/images.json

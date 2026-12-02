@@ -8,6 +8,7 @@
 export const LOCATION_COORDS: Record<string, [number, number]> = {
   "Amsterdam, Netherlands": [52.37, 4.9],
   "Berlin, Germany": [52.52, 13.4],
+  "Blue Mountains, NSW": [-33.61, 150.41],
   "Canberra, ACT": [-35.28, 149.13],
   "Chefchaouen, Morocco": [35.17, -5.27],
   "Darwin, NT": [-12.46, 130.84],

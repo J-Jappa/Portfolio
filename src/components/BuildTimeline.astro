@@ -140,7 +140,6 @@ const anchor = (p: number) => (p < 8 ? "left" : p > 92 ? "right" : "centre");
   .bt-track {
     position: relative;
     height: 4.3rem;
-    border-bottom: 1px dashed color-mix(in srgb, var(--color-border) 70%, transparent);
   }
   .bt-track-mid {
     height: 3.1rem;
@@ -153,8 +152,7 @@ const anchor = (p: number) => (p < 8 ? "left" : p > 92 ? "right" : "centre");
     top: 0.55rem;
     white-space: nowrap;
     font-size: 0.78rem;
-    font-style: italic;
-    color: color-mix(in srgb, var(--color-foreground) 65%, transparent);
+    color: var(--color-muted-fg);
   }
   .bt-gridline {
     position: absolute;
@@ -227,7 +225,6 @@ const anchor = (p: number) => (p < 8 ? "left" : p > 92 ? "right" : "centre");
     right: -0.4rem;
   }
   .bt-mark-date {
-    font-style: italic;
-    color: color-mix(in srgb, var(--color-foreground) 65%, transparent);
+    color: var(--color-muted-fg);
   }
 </style>

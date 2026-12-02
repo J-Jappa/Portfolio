@@ -3,18 +3,15 @@ import { SITE } from "@/config";
 const year = new Date().getFullYear();
 ---
 
-<footer class="mt-12 w-full border-t border-border">
+<footer class="v2-footer relative z-[1] mt-12 w-full border-t border-border" style="max-width: none; border-color: var(--hair); font-family: var(--font-ui);">
   <div class="mx-auto max-w-app px-4 py-8">
     <!-- Top row: identity + nav -->
     <div
       class="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between"
     >
       <!-- Identity -->
-      <span
-        class="text-base font-semibold tracking-tight"
-        style="font-family: var(--font-site);"
-      >
-        Jasper Japp
+      <span class="text-base" style="font-family: var(--font-display);">
+        jasper japp
       </span>
 
       <!-- Footer nav -->
@@ -24,27 +21,27 @@ const year = new Date().getFullYear();
       >
         <a
           href="/"
-          class="-my-2 inline-block py-2 text-sm text-foreground/60 no-underline transition-colors hover:text-accent"
+          class="-my-2 inline-block py-2 text-sm text-muted-fg no-underline transition-colors hover:text-accent"
         >
-          Projects
+          work
         </a>
         <a
-          href="/about"
-          class="-my-2 inline-block py-2 text-sm text-foreground/60 no-underline transition-colors hover:text-accent"
+          href="/about/"
+          class="-my-2 inline-block py-2 text-sm text-muted-fg no-underline transition-colors hover:text-accent"
         >
-          About
+          about
         </a>
         <a
-          href="/experience"
-          class="-my-2 inline-block py-2 text-sm text-foreground/60 no-underline transition-colors hover:text-accent"
+          href="/experience/"
+          class="-my-2 inline-block py-2 text-sm text-muted-fg no-underline transition-colors hover:text-accent"
         >
-          Experience
+          experience
         </a>
         <a
-          href="/contact"
-          class="-my-2 inline-block py-2 text-sm text-foreground/60 no-underline transition-colors hover:text-accent"
+          href="/contact/"
+          class="-my-2 inline-block py-2 text-sm text-muted-fg no-underline transition-colors hover:text-accent"
         >
-          Contact
+          contact
         </a>
         {
           SITE.linkedinUrl && (
@@ -52,9 +49,9 @@ const year = new Date().getFullYear();
               href={SITE.linkedinUrl}
               target="_blank"
               rel="noopener noreferrer"
-              class="-my-2 inline-block py-2 text-sm text-foreground/60 no-underline transition-colors hover:text-accent"
+              class="-my-2 inline-block py-2 text-sm text-muted-fg no-underline transition-colors hover:text-accent"
             >
-              LinkedIn ↗
+              linkedin ↗
             </a>
           )
         }
@@ -62,8 +59,8 @@ const year = new Date().getFullYear();
     </div>
 
     <!-- Bottom row: copyright -->
-    <div class="mt-6 border-t border-border/50 pt-5">
-      <p class="t-label opacity-40">© {year} Jasper Japp</p>
+    <div class="mt-6">
+      <p class="text-xs text-muted-fg">© {year} jasper japp · always be optimising</p>
     </div>
   </div>
 </footer>

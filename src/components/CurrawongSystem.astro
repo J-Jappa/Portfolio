@@ -1,7 +1,8 @@
 ---
 // Currawong system diagram, laid out by hand: power on the left, the two
-// computers in the middle, and what each one drives on the right. Grey lines
-// carry power, accent lines carry data. Coordinates are in a 900 × 500 box.
+// computers in the middle, and what each one drives on the right. Thick grey
+// lines carry power, thin light lines carry data. Hovering a link or a part
+// lights it in the accent. Coordinates are in a 900 × 500 box.
 interface Props {
   caption?: string;
 }
@@ -10,10 +11,10 @@ const { caption = "Power on the left, the two computers in the middle, and what 
 type Box = { x: number; y: number; w: number; h: number; name: string; sub?: string; notes?: string[]; main?: boolean };
 const boxes: Box[] = [
   // Power
-  { x: 20, y: 40, w: 180, h: 44, name: "MAX17048", sub: "fuel gauge" },
-  { x: 20, y: 128, w: 180, h: 44, name: "Battery", sub: "5000 mAh LiPo" },
-  { x: 20, y: 216, w: 180, h: 56, name: "PowerBoost 1000C", sub: "charges, and boosts to 5 V" },
-  { x: 20, y: 320, w: 180, h: 44, name: "USB-C", sub: "charging" },
+  { x: 20, y: 40, w: 192, h: 44, name: "MAX17048", sub: "fuel gauge" },
+  { x: 20, y: 128, w: 192, h: 44, name: "Battery", sub: "5000 mAh LiPo" },
+  { x: 20, y: 216, w: 192, h: 56, name: "PowerBoost 1000C", sub: "charges, and boosts to 5 V" },
+  { x: 20, y: 320, w: 192, h: 44, name: "USB-C", sub: "charging" },
   // The two computers
   {
     x: 330, y: 36, w: 200, h: 176, main: true,
@@ -39,7 +40,7 @@ const boxes: Box[] = [
 type Link = { d: string; label?: string; lx?: number; ly?: number; anchor?: "start" | "middle"; dashed?: boolean; both?: boolean; end?: boolean };
 // Data between parts
 const data: Link[] = [
-  { d: "M200 62 H330", label: "battery level", lx: 265, ly: 55, end: true },
+  { d: "M212 62 H330", label: "battery level", lx: 271, ly: 55, end: true },
   { d: "M530 54 H640", label: "SPI", lx: 585, ly: 47, end: true },
   { d: "M640 100 H530", label: "presses", lx: 585, ly: 93, end: true },
   { d: "M530 146 H640", label: "USB audio", lx: 585, ly: 139, end: true },
@@ -53,10 +54,10 @@ const data: Link[] = [
 ];
 // Power: the battery chain, then one 5 V rail into both computers
 const power: Link[] = [
-  { d: "M110 84 V128" },
-  { d: "M110 172 V216" },
-  { d: "M110 320 V272", end: true },
-  { d: "M200 244 H280" },
+  { d: "M116 84 V128" },
+  { d: "M116 172 V216" },
+  { d: "M116 320 V272", end: true },
+  { d: "M212 244 H280" },
   { d: "M280 124 V380" },
   { d: "M280 124 H330", end: true },
   { d: "M280 380 H330", end: true },
@@ -85,11 +86,12 @@ const power: Link[] = [
       <text x="640" y="22" class="cs-head">What they drive</text>
 
       {power.map(l => <path d={l.d} class="cs-power" marker-end={l.end ? "url(#cs-arrow-power)" : undefined} />)}
-      <text x="240" y="236" class="cs-rail" text-anchor="middle">5 V</text>
+      <text x="246" y="236" class="cs-rail" text-anchor="middle">5 V</text>
 
       {
         data.map(l => (
-          <>
+          <g class="cs-l">
+            <path d={l.d} class="cs-hit" />
             <path
               d={l.d}
               class:list={["cs-data", { "cs-dashed": l.dashed }]}
@@ -101,7 +103,7 @@ const power: Link[] = [
                 {l.label}
               </text>
             )}
-          </>
+          </g>
         ))
       }
 
@@ -109,25 +111,26 @@ const power: Link[] = [
         boxes.map(b => {
           const cy = b.y + b.h / 2;
           return (
-            <g>
-              <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="6" class:list={["cs-box", { "cs-main": b.main }]} />
+            <g class="cs-part">
+              <rect x={b.x} y={b.y} width={b.w} height={b.h} class:list={["cs-box", { "cs-main": b.main }]} />
               {b.main ? (
                 <>
-                  <text x={b.x + 14} y={b.y + 28} class="cs-name cs-name-main">{b.name}</text>
-                  <text x={b.x + 14} y={b.y + 48} class="cs-sub">{b.sub}</text>
+                  <text x={b.x + 14} y={b.y + 26} class="cs-name cs-name-main">{b.name}</text>
+                  <text x={b.x + 14} y={b.y + 44} class="cs-sub">{b.sub}</text>
+                  <line x1={b.x + 14} x2={b.x + b.w - 14} y1={b.y + b.h - 22 - (b.notes!.length * 15)} y2={b.y + b.h - 22 - (b.notes!.length * 15)} class="cs-rule" />
                   {(b.notes ?? []).map((n, i) => (
-                    <text x={b.x + 14} y={b.y + b.h - 16 - ((b.notes!.length - 1 - i) * 16)} class="cs-note">{n}</text>
+                    <text x={b.x + 14} y={b.y + b.h - 14 - ((b.notes!.length - 1 - i) * 15)} class="cs-note">{n}</text>
                   ))}
                 </>
               ) : b.sub && b.h >= 40 ? (
                 <>
                   <text x={b.x + 12} y={cy - 3} class="cs-name">{b.name}</text>
-                  <text x={b.x + 12} y={cy + 13} class="cs-sub">{b.sub}</text>
+                  <text x={b.x + 12} y={cy + 12} class="cs-sub">{b.sub}</text>
                 </>
               ) : (
-                <text x={b.x + 12} y={cy + 5} class="cs-name">
+                <text x={b.x + 12} y={cy + 4} class="cs-name">
                   {b.name}
-                  {b.sub && <tspan class="cs-sub" dx="8">{b.sub}</tspan>}
+                  {b.sub && <tspan class="cs-sub" dx="10">{b.sub}</tspan>}
                 </text>
               )}
             </g>
@@ -149,6 +152,8 @@ const power: Link[] = [
 </figure>
 
 <style>
+  /* Same language as the rest of the site: square, hairline, mono labels,
+     monochrome at rest. The accent only shows on hover. */
   .cs-scroll {
     overflow-x: auto;
   }
@@ -159,67 +164,80 @@ const power: Link[] = [
     max-width: 56rem;
     margin-inline: auto;
     height: auto;
-    font-family: inherit;
+    font-family: var(--font-ui);
   }
   .cs-head {
-    font-size: 15px;
-    font-style: italic;
-    fill: color-mix(in srgb, var(--color-foreground) 65%, transparent);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: lowercase;
+    fill: var(--color-muted-fg);
   }
   .cs-box {
     fill: var(--color-background);
-    stroke: color-mix(in srgb, var(--color-foreground) 40%, transparent);
-    stroke-width: 1.2;
+    stroke: rgba(233, 230, 223, 0.22);
+    stroke-width: 1;
+    transition: stroke 0.15s ease;
   }
   .cs-main {
+    fill: var(--color-muted);
+    stroke: rgba(233, 230, 223, 0.55);
+  }
+  .cs-part:hover .cs-box {
     stroke: var(--color-accent);
-    stroke-width: 1.8;
   }
   .cs-name {
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 12px;
+    font-weight: 500;
     fill: var(--color-foreground);
   }
   .cs-name-main {
-    font-size: 16px;
+    font-size: 13px;
   }
   .cs-sub,
   .cs-note {
-    font-size: 12.5px;
+    font-size: 10.5px;
     font-weight: 400;
-    fill: color-mix(in srgb, var(--color-foreground) 65%, transparent);
+    fill: var(--color-muted-fg);
   }
-  .cs-note {
-    font-style: italic;
+  .cs-rule {
+    stroke: rgba(233, 230, 223, 0.12);
+    stroke-width: 1;
   }
   .cs-link,
   .cs-rail {
-    font-size: 12px;
-    font-style: italic;
-  }
-  .cs-link {
-    fill: var(--color-accent);
-  }
-  .cs-rail {
-    fill: color-mix(in srgb, var(--color-foreground) 65%, transparent);
+    font-size: 10px;
+    fill: var(--color-muted-fg);
   }
   .cs-power {
     fill: none;
-    stroke: color-mix(in srgb, var(--color-foreground) 45%, transparent);
+    stroke: #4a4844;
     stroke-width: 3;
   }
   .cs-data {
     fill: none;
-    stroke: var(--color-accent);
-    stroke-width: 1.6;
+    stroke: #d8d2c4;
+    stroke-width: 1;
+    transition: stroke 0.15s ease;
   }
   .cs-dashed {
-    stroke-dasharray: 5 4;
+    stroke-dasharray: 4 4;
   }
-  .cs-head-data {
+  .cs-hit {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 14;
+  }
+  .cs-l:hover .cs-data {
+    stroke: var(--color-accent);
+  }
+  .cs-l:hover .cs-link {
     fill: var(--color-accent);
   }
+  .cs-head-data {
+    fill: #d8d2c4;
+    fill: context-stroke;
+  }
   .cs-head-power {
-    fill: color-mix(in srgb, var(--color-foreground) 45%, transparent);
+    fill: #4a4844;
   }
 </style>

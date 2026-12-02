@@ -1,11 +1,9 @@
 ---
-import Hr from "./Hr.astro";
 import IconX from "@/assets/icons/IconX.svg";
-import IconMoon from "@/assets/icons/IconMoon.svg";
-import IconSunHigh from "@/assets/icons/IconSunHigh.svg";
 import IconMenuDeep from "@/assets/icons/IconMenuDeep.svg";
-import { SITE } from "@/config";
 import IconLinkedIn from "@/assets/icons/IconLinkedin.svg";
+import BrandMark from "@/components/BrandMark.astro";
+import { SITE } from "@/config";
 
 const { pathname } = Astro.url;
 
@@ -19,9 +17,20 @@ const isActive = (href: string) => {
     return currentPath === "/" || currentPath.startsWith("/projects");
   return currentPath === href || currentPath.startsWith(href);
 };
+
+// On home the brand sits big in the hero. Everywhere else it docks here, and
+// shares view-transition names with the hero so it travels between the two.
+const isHome = currentPath === "/";
+
+const links = [
+  { href: "/", match: "/", label: "work" },
+  { href: "/about/", match: "/about", label: "about" },
+  { href: "/experience/", match: "/experience", label: "experience" },
+  { href: "/contact/", match: "/contact", label: "contact" },
+];
 ---
 
-<header class="mb-0">
+<header class="v2-header" transition:name="site-header" transition:animate="none">
   <a
     id="skip-to-content"
     href="#main-content"
@@ -30,179 +39,94 @@ const isActive = (href: string) => {
     Skip to content
   </a>
 
-  <div
-    id="nav-container"
-    class="mx-auto flex max-w-app flex-col items-center justify-between sm:flex-row"
-  >
-    <div
-      id="top-nav-wrap"
-      class="relative flex w-full items-center justify-between p-4 sm:py-5"
-    >
-      <!-- Brand -->
-      <a
-        href="/"
-        title="always be optimising"
-        class="group flex items-center gap-5 py-1 whitespace-nowrap no-underline sm:my-auto"
-        aria-label="Jasper Japp, home"
-      >
-        <img
-          src="/logo.svg"
-          alt=""
-          width="10"
-          height="18"
-          class="h-10 w-auto sm:h-11"
-        />
-        <span class="flex flex-col gap-0.5">
-          <span
-            class="text-xl leading-tight font-semibold tracking-tight sm:text-2xl"
-            style="font-family: var(--font-site);"
+  <div class="v2-bar">
+    <!-- Brand (docked). Hidden on home, where the hero carries it. -->
+    <div class="v2-brand-slot">
+      {
+        !isHome && (
+          <a
+            href="/"
+            class="v2-dock"
+            aria-label="Jasper Japp, home"
+            title="always be optimising"
           >
-            Jasper Japp
-          </span>
-          <span
-            class="t-label opacity-50 transition-opacity group-hover:opacity-80"
-          >
-            always be optimising
-          </span>
-        </span>
-      </a>
-
-      <nav
-        id="nav-menu"
-        class="flex w-full flex-col items-center sm:ms-4 sm:flex-row sm:justify-end sm:space-x-1 sm:py-0"
-      >
-        <!-- Hamburger (mobile only) -->
-        <button
-          id="menu-btn"
-          class="focus-outline self-end p-2 sm:hidden"
-          aria-label="Open Menu"
-          aria-expanded="false"
-          aria-controls="menu-items"
-        >
-          <IconX id="close-icon" class="hidden" />
-          <IconMenuDeep id="menu-icon" />
-        </button>
-
-        <!-- Nav items -->
-        <ul
-          id="menu-items"
-          class:list={[
-            /* Mobile: full-width column, polished card-like panel */
-            "mt-2 flex w-full flex-col gap-1 rounded-xl border border-border bg-muted/60 px-3 py-3 shadow-sm backdrop-blur-sm",
-            /* Desktop: inline row, no panel */
-            "hidden sm:mt-0 sm:flex sm:w-auto sm:flex-row sm:items-center sm:gap-x-1 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none",
-          ]}
-        >
-          <li>
-            <a
-              href="/"
-              class:list={[
-                "block rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:text-accent sm:rounded-md sm:px-2 sm:py-1",
-                { "active-nav text-accent": isActive("/") },
-                { "text-foreground": !isActive("/") },
-              ]}
-            >
-              Projects
-            </a>
-          </li>
-          <li>
-            <a
-              href="/about"
-              class:list={[
-                "block rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:text-accent sm:rounded-md sm:px-2 sm:py-1",
-                { "active-nav text-accent": isActive("/about") },
-                { "text-foreground": !isActive("/about") },
-              ]}
-            >
-              About
-            </a>
-          </li>
-          <li>
-            <a
-              href="/experience"
-              class:list={[
-                "block rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:text-accent sm:rounded-md sm:px-2 sm:py-1",
-                { "active-nav text-accent": isActive("/experience") },
-                { "text-foreground": !isActive("/experience") },
-              ]}
-            >
-              Experience
-            </a>
-          </li>
-          <li>
-            <a
-              href="/contact"
-              class:list={[
-                "block rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:text-accent sm:rounded-md sm:px-2 sm:py-1",
-                { "active-nav text-accent": isActive("/contact") },
-                { "text-foreground": !isActive("/contact") },
-              ]}
-            >
-              Contact
-            </a>
-          </li>
-
-          <!-- PHOTO//SCOPE: terminal-styled, matching the page it opens -->
-          <li class="px-3 py-2 sm:ms-2 sm:p-0">
-            <a
-              href="/photoscope/"
-              data-astro-reload
-              class="scope-link"
-              aria-label="PHOTO//SCOPE, film photography"
-              title="PHOTO//SCOPE"
-            >
-              <span>PHOTO//SCOPE</span>
-            </a>
-          </li>
-
-          <!-- Divider (mobile only) -->
-          <li
-            class="my-1 border-t border-border/50 sm:hidden"
-            aria-hidden="true"
-          >
-          </li>
-
-          <!-- LinkedIn icon -->
-          <li class="sm:ms-2">
-            <a
-              href={SITE.linkedinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="flex items-center justify-center rounded-lg p-2.5 transition-colors hover:text-accent sm:rounded-md sm:p-1.5"
-              aria-label="LinkedIn"
-              title="LinkedIn"
-            >
-              <IconLinkedIn class="h-4.5 w-4.5" />
-              <span class="sr-only">LinkedIn</span>
-            </a>
-          </li>
-
-          <!-- Theme toggle -->
-          {
-            SITE.lightAndDarkMode && (
-              <li>
-                <button
-                  id="theme-btn"
-                  class="focus-outline relative flex items-center justify-center rounded-lg p-2.5 transition-colors sm:rounded-md sm:p-1.5 hover:[&>svg]:stroke-accent"
-                  title="Toggles light & dark"
-                  aria-label="auto"
-                  aria-live="polite"
-                >
-                  <IconMoon class="h-4.5 w-4.5 scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
-                  <IconSunHigh class="absolute h-4.5 w-4.5 scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
-                </button>
-              </li>
-            )
-          }
-        </ul>
-      </nav>
+            <BrandMark class="v2-dock-mark" name="brand-mark" />
+            <span class="v2-dock-text">
+              <span class="v2-dock-name" transition:name="brand-name">
+                jasper japp
+              </span>
+              <span class="v2-dock-motto-tx" transition:name="brand-motto">
+                <span class="v2-dock-motto">always be optimising</span>
+                <canvas class="v2-dock-motto-cv" aria-hidden="true"></canvas>
+              </span>
+            </span>
+          </a>
+        )
+      }
     </div>
-  </div>
 
-  <Hr class="m-0" />
+    <nav id="v2-nav" aria-label="Main">
+      <!-- Hamburger (mobile only) -->
+      <button
+        id="menu-btn"
+        class="v2-cell v2-menu-btn sm:hidden"
+        aria-label="Open Menu"
+        aria-expanded="false"
+        aria-controls="menu-items"
+      >
+        <IconX id="close-icon" class="hidden" />
+        <IconMenuDeep id="menu-icon" />
+      </button>
+
+      <ul id="menu-items" class="v2-cells hidden sm:flex">
+        {
+          links.map(l => (
+            <li>
+              <a
+                href={l.href}
+                class="v2-cell"
+                aria-current={isActive(l.match) ? "page" : undefined}
+              >
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+
+        <!-- Photo Earth: an older part of the site, in its own green -->
+        <li>
+          <a
+            href="/photo-earth/"
+            data-astro-reload
+            class="v2-cell v2-earth"
+            aria-current={isActive("/photo-earth") ? "page" : undefined}
+            aria-label="Photo Earth, film photography"
+          >
+            PHOTO EARTH
+          </a>
+        </li>
+
+        <li>
+          <a
+            href={SITE.linkedinUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="v2-cell"
+            aria-label="LinkedIn"
+            title="LinkedIn"
+          >
+            <IconLinkedIn class="h-4 w-4" />
+            <span class="sm:sr-only">LinkedIn</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
 </header>
 
 <script>
+  import { mountPatinaMotto, seedForToday } from "../lib/patina-home";
+
   function toggleNav() {
     const menuBtn = document.querySelector("#menu-btn");
     const menuItems = document.querySelector("#menu-items");
@@ -221,43 +145,204 @@ const isActive = (href: string) => {
   }
   toggleNav();
   document.addEventListener("astro:after-swap", toggleNav);
+
+  // The motto's vines, kept from the home page
+  let stopDock: (() => void) | null = null;
+  function initDock() {
+    stopDock?.();
+    stopDock = null;
+    const host = document.querySelector<HTMLElement>(".v2-dock");
+    const canvas = host?.querySelector<HTMLCanvasElement>(".v2-dock-motto-cv");
+    const span = host?.querySelector<HTMLElement>(".v2-dock-motto");
+    if (host && canvas && span) stopDock = mountPatinaMotto({ canvas, span, host, seed: seedForToday() });
+  }
+  initDock();
+  document.addEventListener("astro:after-swap", initDock);
+
+  // The last page visited, so a project's "All projects" can go back to
+  // the work list where it was left (see projects/[slug].astro)
+  function trackPath() {
+    try {
+      const cur = sessionStorage.getItem("jj-cur-path");
+      if (cur !== location.pathname) {
+        if (cur) sessionStorage.setItem("jj-prev-path", cur);
+        sessionStorage.setItem("jj-cur-path", location.pathname);
+      }
+    } catch {}
+  }
+  trackPath();
+  document.addEventListener("astro:page-load", trackPath);
 </script>
 
 <style>
-  /* Terminal-styled pill in PHOTO//SCOPE's own aesthetic. The pill stays
-     fully opaque (element opacity would wash the dark background out on
-     the light theme); the resting state is dimmed via colour instead. */
-  .scope-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 4px 10px;
-    border: 1px solid rgba(57, 255, 136, 0.3);
-    border-radius: 4px;
-    background: #050b08;
-    font-family:
-      ui-monospace, SFMono-Regular, Menlo, "Cascadia Code", monospace;
-    font-size: 0.58rem;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: rgba(77, 255, 155, 0.75);
-    text-decoration: none;
-    text-shadow: 0 0 6px rgba(57, 255, 136, 0.25);
-    transition:
-      color 0.25s ease,
-      border-color 0.25s ease,
-      box-shadow 0.25s ease,
-      letter-spacing 0.25s ease;
+  /* A row of full-height cells. The current page fills white and its text
+     inverts. Hover fills, turns the text orange and lays an orange line
+     along the bottom. */
+  .v2-header {
+    position: relative;
+    z-index: 20;
+    border-bottom: 1px solid var(--hair);
+    background: rgba(20, 20, 20, 0.5);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-family: var(--font-ui);
   }
-  .scope-link:hover,
-  .scope-link:focus-visible {
-    color: #4dff9b;
-    text-shadow: 0 0 6px rgba(57, 255, 136, 0.4);
-    border-color: rgba(57, 255, 136, 0.7);
-    box-shadow:
-      0 0 16px rgba(57, 255, 136, 0.28),
-      inset 0 0 12px rgba(57, 255, 136, 0.06);
-    letter-spacing: 0.26em;
+  .v2-bar {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 16px;
+    height: 64px;
+    padding: 0 clamp(0px, 5vw, 72px) 0 clamp(16px, 5vw, 72px);
+  }
+  .v2-brand-slot {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+  .v2-dock {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--color-foreground);
+    text-decoration: none;
+  }
+  .v2-dock :global(.v2-dock-mark) {
+    width: 15px;
+  }
+  .v2-dock-text {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .v2-dock-name {
+    align-self: flex-start;
+    font-family: var(--font-display);
+    font-size: 15px;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  /* Same idea as the home motto: room for the vines, no extra space */
+  .v2-dock-motto-tx {
+    position: relative;
+    align-self: flex-start;
+    font-size: 10px;
+    padding: 2.7em 3em;
+    margin: -2.7em -3em;
+    pointer-events: none;
+  }
+  .v2-dock-motto {
+    position: relative;
+    z-index: 1; /* small text reads over the vines */
+    display: block;
+    line-height: 1.2;
+    color: var(--color-muted-fg);
+    white-space: nowrap;
+    pointer-events: auto;
+  }
+  .v2-dock-motto-cv {
+    position: absolute;
+    inset: 0;
+    opacity: 0.8;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  #v2-nav {
+    display: flex;
+    align-items: stretch;
+    height: 100%;
+  }
+  .v2-cells {
+    align-items: stretch;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .v2-cells > li {
+    display: flex;
+  }
+  .v2-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 100%;
+    padding: 0 clamp(12px, 1.6vw, 22px);
+    border-left: 1px solid var(--hair);
+    color: #b9b3a8;
+    font-size: 13px;
+    text-decoration: none;
+    white-space: nowrap;
+    background: transparent;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+  .v2-cells > li:last-child .v2-cell {
+    border-right: 1px solid var(--hair);
+  }
+  .v2-cell:hover,
+  .v2-cell:focus-visible {
+    background: rgba(233, 230, 223, 0.11);
+    color: var(--color-accent);
+    box-shadow: inset 0 -2px 0 var(--color-accent);
     outline: none;
+  }
+  .v2-cell[aria-current="page"],
+  .v2-cell[aria-current="page"]:hover {
+    background: #f2efe8;
+    color: #141414;
+    box-shadow: none;
+  }
+  .v2-cell:active {
+    background: rgba(233, 230, 223, 0.16);
+  }
+  .v2-earth {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: #4dff9b;
+    text-shadow: 0 0 7px rgba(57, 255, 136, 0.5);
+  }
+  .v2-earth:hover,
+  .v2-earth:focus-visible {
+    background: rgba(77, 255, 155, 0.12);
+    color: #4dff9b;
+    box-shadow: inset 0 -2px 0 #4dff9b;
+  }
+  .v2-menu-btn {
+    border-right: 1px solid var(--hair);
+    color: var(--color-foreground);
+  }
+  @media (min-width: 640px) {
+    .v2-menu-btn {
+      display: none;
+    }
+  }
+
+  /* Phones: the cells drop into a panel under the bar */
+  @media (max-width: 639px) {
+    .v2-bar {
+      padding-right: 0;
+    }
+    .v2-cells:not(.hidden) {
+      position: absolute;
+      top: 64px;
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      height: auto;
+      background: #141414;
+      border-bottom: 1px solid var(--hair);
+    }
+    .v2-cells .v2-cell {
+      height: 52px;
+      padding: 0 20px;
+      border-left: 0;
+      border-right: 0 !important;
+      border-top: 1px solid var(--hair);
+    }
   }
 </style>

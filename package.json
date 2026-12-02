@@ -7,8 +7,11 @@
   "license": "MIT",
   "private": true,
   "scripts": {
+    "predev": "node scripts/gen-images.mjs",
     "dev": "astro dev",
+    "prebuild": "node scripts/gen-images.mjs",
     "build": "astro check && astro build ",
+    "images": "node scripts/gen-images.mjs",
     "preview": "astro preview",
     "sync": "astro sync",
     "astro": "astro",

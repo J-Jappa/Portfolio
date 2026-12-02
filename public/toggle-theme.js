@@ -6,6 +6,9 @@ const primaryColorScheme = "dark"; // "light" | "dark"
 const currentTheme = localStorage.getItem("theme");
 
 function getPreferTheme() {
+  // 2.0 is dark only: a light theme remembered from the old site is ignored.
+  if (primaryColorScheme === "dark") return "dark";
+
   // return theme value in local storage if it is set
   if (currentTheme) return currentTheme;
 

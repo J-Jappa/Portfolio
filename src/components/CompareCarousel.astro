@@ -10,6 +10,7 @@
 // override it.
 import sharp from "sharp";
 import path from "node:path";
+import { responsive } from "@/utils/img";
 
 type Img = { src: string; alt?: string; caption?: string };
 interface Props {
@@ -38,13 +39,15 @@ const ratio = ratioProp ?? median;
 ---
 
 <div class="cmp not-prose zine-figure my-5" data-cmp style={panel ? `--cmp-panel: ${panel}` : undefined}>
-  <div class:list={["cmp-frame relative overflow-hidden rounded-xl border border-border", className]} style={`aspect-ratio: ${ratio.toFixed(4)}`}>
+  <div class:list={["cmp-frame img-r relative overflow-hidden border border-border", className]} style={`aspect-ratio: ${ratio.toFixed(4)}`}>
     <div class="cmp-track flex h-full" data-track>
       {
         images.map((img, i) => (
           <div class="cmp-cell h-full w-full flex-none" data-caption={img.caption ?? ""}>
             <img
-              src={img.src}
+              src={responsive(img.src).src}
+              srcset={responsive(img.src).srcset}
+              sizes="(min-width: 1152px) 1120px, 100vw"
               alt={img.alt ?? `Variant ${i + 1}`}
               class="h-full w-full object-contain"
               loading={i === 0 ? "eager" : "lazy"}
@@ -55,8 +58,8 @@ const ratio = ratioProp ?? median;
         ))
       }
     </div>
-    <button type="button" class="cmp-arrow cmp-prev" data-prev aria-label="Previous image">‹</button>
-    <button type="button" class="cmp-arrow cmp-next" data-next aria-label="Next image">›</button>
+    <button type="button" class="cmp-arrow cmp-prev v2-cellbtn" data-prev aria-label="Previous image">←</button>
+    <button type="button" class="cmp-arrow cmp-next v2-cellbtn" data-next aria-label="Next image">→</button>
   </div>
   <div class="cmp-thumbs" role="group" aria-label="Choose an image">
     {
@@ -68,7 +71,7 @@ const ratio = ratioProp ?? median;
           aria-label={`Show image ${i + 1} of ${images.length}${img.caption ? `: ${img.caption}` : ""}`}
           aria-current={i === 0 ? "true" : "false"}
         >
-          <img src={img.src} alt="" loading="lazy" decoding="async" draggable={false} />
+          <img src={responsive(img.src).small} alt="" loading="lazy" decoding="async" draggable={false} />
         </button>
       ))
     }
@@ -160,33 +163,20 @@ const ratio = ratioProp ?? median;
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.1rem;
-    height: 2.1rem;
-    border-radius: 9999px;
-    border: 1px solid var(--color-border);
-    background: color-mix(in srgb, var(--color-background) 85%, transparent);
-    color: var(--color-foreground);
-    font-size: 1.25rem;
-    line-height: 1;
-    padding-bottom: 0.15rem;
-    cursor: pointer;
-    backdrop-filter: blur(2px);
-    transition:
-      color 0.15s ease,
-      border-color 0.15s ease;
+    width: 2.5rem;
+    padding: 0;
+    font-size: 0.9rem;
   }
-  .cmp-arrow:hover {
-    color: var(--color-accent);
-    border-color: color-mix(in srgb, var(--color-accent) 60%, transparent);
+  .cmp-arrow:active {
+    transform: translateY(-50%);
   }
   .cmp-prev {
-    left: 0.6rem;
+    left: 0;
+    border-left: 0;
   }
   .cmp-next {
-    right: 0.6rem;
+    right: 0;
+    border-right: 0;
   }
   .cmp-thumbs {
     display: flex;
@@ -199,7 +189,7 @@ const ratio = ratioProp ?? median;
     height: 2.75rem;
     padding: 0;
     overflow: hidden;
-    border-radius: 0.4rem;
+    border-radius: 0;
     border: 1px solid var(--color-border);
     opacity: 0.55;
     cursor: pointer;
@@ -217,16 +207,17 @@ const ratio = ratioProp ?? median;
   .cmp-thumb:focus-visible {
     opacity: 0.9;
   }
+  /* The one showing: a white edge, like the selected tab */
   .cmp-thumb[aria-current="true"] {
     opacity: 1;
-    border-color: var(--color-accent);
-    box-shadow: 0 0 0 1px var(--color-accent);
+    border-color: #f2efe8;
+    box-shadow: 0 0 0 1px #f2efe8;
   }
   .cmp-cap {
     min-height: 1.4em;
     font-size: 0.8rem;
     line-height: 1.5;
     font-style: italic;
-    color: color-mix(in srgb, currentColor 65%, transparent);
+    color: var(--color-muted-fg);
   }
 </style>

@@ -11,12 +11,12 @@ import ImageRow from "@/components/ImageRow.astro";
   <!-- Page heading -->
   <div class="mb-8">
     <h1
-      class="text-3xl font-semibold tracking-tight sm:text-4xl"
+      class="text-3xl font-semibold sm:text-4xl"
       style="font-family: var(--font-site);"
     >
       What is Solar Racing?
     </h1>
-    <p class="mt-3 max-w-[65ch] text-sm text-foreground/75">
+    <p class="mt-3 max-w-[65ch] text-sm text-muted-fg">
       Solar racing is building very efficient, road-ready EVs that run on
       sunlight. We focus on aero, light structures, the array, battery control,
       and race strategy so the car goes a long way on a small energy budget.
@@ -25,7 +25,7 @@ import ImageRow from "@/components/ImageRow.astro";
 
   <!-- Section links -->
   <nav aria-label="Page sections">
-    <p class="mb-8 text-sm text-foreground/70">
+    <p class="mb-8 text-sm text-muted-fg">
       On this page: {
         [
           { href: "#anu-solar-racing", label: "ANU Solar Racing" },
@@ -38,7 +38,7 @@ import ImageRow from "@/components/ImageRow.astro";
             {i > 0 && " · "}
             <a
               href={link.href}
-              class="underline decoration-dashed underline-offset-4 hover:text-accent"
+              class="link"
             >{link.label}</a>
           </>
         ))
