@@ -103,7 +103,9 @@ class PatinaHome {
       if (!this.alive) return;
       this.raf = requestAnimationFrame(tick);
       if (document.hidden) return;
-      if (this.last && t - this.last < 33) return;
+      // (every frame while Monty tracks the page on a phone, so he moves
+      // with the scroll rather than in steps)
+      if (this.last && t - this.last < 33 && !this.follow) return;
       const dt = this.last ? Math.min(100, t - this.last) : 33;
       this.last = t;
       this.scrolled = Math.max(0, window.scrollY || 0);
@@ -142,8 +144,9 @@ class PatinaHome {
     // first project. Scrolling down: it grows and drifts to the centre
     // behind the panels, and fades.
     const fit = this.fit(w, h), dist = 9;
+    this.follow = !!fit.follow;
     const tg = fit.follow
-      ? { x: fit.x, y: fit.y, f: fit.f, a: 0.5 }
+      ? { x: fit.x, y: fit.y, f: fit.f, a: 0.5 - 0.2 * fit.pin }
       : { x: fit.x + (0.5 * w - fit.x) * p, y: fit.y + (0.5 * h - fit.y) * p, f: fit.f + (fit.fEnd - fit.f) * p, a: 0.5 + (0.22 - 0.5) * p };
     if (!this.cur || fit.follow) this.cur = Object.assign({}, tg);
     const c = this.cur, k = Math.min(1, dt * 0.005);
@@ -203,21 +206,20 @@ class PatinaHome {
     const top = hb + 24, bot = Math.min(wt, h) - 24;
     const gapH = Math.max(120, bot - top), bw = b.R - b.L, bh = b.D - b.U;
     let f, x, y;
-    // Phones with a stage: Monty has his own space between the intro and
-    // the first project, and scrolls with the page like a picture would
-    // (the canvas is in the page there, not fixed, so it scrolls natively;
-    // it only needs to reach down past the stage).
+    // Phones with a stage: at the top Monty sits whole in his own space
+    // between the intro and the first project. Scrolling, he rides up with
+    // it until he reaches the middle of the screen, then stays there behind
+    // the cards as they pass over him (and fades as the work ends).
     const st = this.o.montyStage;
     if (w < 640 && st && st.offsetHeight > 0) {
-      const r = st.getBoundingClientRect(), cr = this.cv.getBoundingClientRect();
-      const need = Math.ceil(r.bottom - cr.top + 40) + "px";
-      if (this.cv.style.height !== need) this.cv.style.height = need;
+      const r = st.getBoundingClientRect();
       f = Math.min((r.width * 0.92) / bw, (r.height * 0.9) / bh);
-      x = r.left - cr.left + r.width / 2 - (b.L + b.R) / 2 * f;
-      y = r.top - cr.top + r.height / 2 - (b.U + b.D) / 2 * f;
-      return { f: f, x: x, y: y, fEnd: f, follow: true };
+      const cy = Math.max(r.top + r.height / 2, h * 0.5);
+      x = r.left + r.width / 2 - (b.L + b.R) / 2 * f;
+      y = cy - (b.U + b.D) / 2 * f;
+      const pin = Math.max(0, Math.min(1, (h * 0.5 - (r.top + r.height / 2)) / (h * 0.5)));
+      return { f: f, x: x, y: y, fEnd: f, follow: true, pin: pin };
     }
-    if (this.cv.style.height) this.cv.style.height = "";
     if (w < 700) {
       // Phones: full width, along the bottom of the gap, behind the text
       f = Math.min((w * 0.92) / bw, (gapH * 0.5) / bh);

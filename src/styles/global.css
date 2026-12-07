@@ -495,8 +495,8 @@ main.v2 .cmp-cap {
 }
 
 /* Cell buttons: the nav bar's cells, as a button. For moving around (back,
-   top, image arrows). Hover fills and turns orange with a line along the
-   bottom, press inverts like the selected tab. The raised .v2-key stays
+   top, image arrows). Hover fills and turns the text orange, press inverts
+   like the selected tab. The raised .v2-key stays
    for actions (download, send). */
 .v2-cellbtn {
   display: inline-flex;
@@ -522,7 +522,6 @@ main.v2 .cmp-cap {
 .v2-cellbtn:focus-visible {
   background: rgba(46, 45, 43, 0.92);
   color: var(--color-accent);
-  box-shadow: inset 0 -2px 0 var(--color-accent);
   outline: none;
 }
 .v2-cellbtn:active {
@@ -605,4 +604,10 @@ main.v2 .cmp-cap {
 .v2-project .glance th,
 .v2-project .glance tr {
   border-color: var(--hair) !important;
+}
+
+/* Phones: the page behind the open menu stays put */
+html.v2-menu-open,
+html.v2-menu-open body {
+  overflow: hidden;
 }

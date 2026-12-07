@@ -1,6 +1,4 @@
 ---
-import IconX from "@/assets/icons/IconX.svg";
-import IconMenuDeep from "@/assets/icons/IconMenuDeep.svg";
 import IconLinkedIn from "@/assets/icons/IconLinkedin.svg";
 import BrandMark from "@/components/BrandMark.astro";
 import { SITE } from "@/config";
@@ -67,16 +65,15 @@ const links = [
     </div>
 
     <nav id="v2-nav" aria-label="Main">
-      <!-- Hamburger (mobile only) -->
+      <!-- Phones: one cell that opens the rest, labelled like the tabs -->
       <button
         id="menu-btn"
         class="v2-cell v2-menu-btn sm:hidden"
-        aria-label="Open Menu"
         aria-expanded="false"
         aria-controls="menu-items"
       >
-        <IconX id="close-icon" class="hidden" />
-        <IconMenuDeep id="menu-icon" />
+        <span class="v2-menu-label v2-menu-label-open">menu</span>
+        <span class="v2-menu-label v2-menu-label-close">close</span>
       </button>
 
       <ul id="menu-items" class="v2-cells hidden sm:flex">
@@ -116,8 +113,10 @@ const links = [
             aria-label="LinkedIn"
             title="LinkedIn"
           >
-            <IconLinkedIn class="h-4 w-4" />
-            <span class="sm:sr-only">LinkedIn</span>
+            <IconLinkedIn class="hidden h-4 w-4 sm:block" />
+            <span class="sm:sr-only">
+              linkedin <span aria-hidden="true">↗</span>
+            </span>
           </a>
         </li>
       </ul>
@@ -128,22 +127,27 @@ const links = [
 <script>
   import { mountPatinaMotto, seedForToday } from "../lib/patina-home";
 
+  // Phones: the menu opens as a sheet under the bar. The page behind
+  // stops scrolling while it's open; Escape or the same cell closes it.
   function toggleNav() {
-    const menuBtn = document.querySelector("#menu-btn");
-    const menuItems = document.querySelector("#menu-items");
-    const menuIcon = document.querySelector("#menu-icon");
-    const closeIcon = document.querySelector("#close-icon");
-    if (!menuBtn || !menuItems || !menuIcon || !closeIcon) return;
-
-    menuBtn.addEventListener("click", () => {
-      const openMenu = menuBtn.getAttribute("aria-expanded") === "true";
-      menuBtn.setAttribute("aria-expanded", openMenu ? "false" : "true");
-      menuBtn.setAttribute("aria-label", openMenu ? "Open Menu" : "Close Menu");
-      menuItems.classList.toggle("hidden");
-      menuIcon.classList.toggle("hidden");
-      closeIcon.classList.toggle("hidden");
-    });
+    const menuBtn = document.querySelector<HTMLButtonElement>("#menu-btn");
+    const menuItems = document.querySelector<HTMLElement>("#menu-items");
+    if (!menuBtn || !menuItems) return;
+    const set = (open: boolean) => {
+      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      menuItems.classList.toggle("hidden", !open);
+      document.documentElement.classList.toggle("v2-menu-open", open);
+    };
+    set(false);
+    menuBtn.addEventListener("click", () => set(menuBtn.getAttribute("aria-expanded") !== "true"));
   }
+  document.addEventListener("keydown", e => {
+    const btn = document.querySelector<HTMLButtonElement>("#menu-btn");
+    if (e.key === "Escape" && btn?.getAttribute("aria-expanded") === "true") {
+      btn.click();
+      btn.focus();
+    }
+  });
   toggleNav();
   document.addEventListener("astro:after-swap", toggleNav);
 
@@ -288,7 +292,6 @@ const links = [
   .v2-cell:focus-visible {
     background: rgba(233, 230, 223, 0.11);
     color: var(--color-accent);
-    box-shadow: inset 0 -2px 0 var(--color-accent);
     outline: none;
   }
   .v2-cell[aria-current="page"],
@@ -310,7 +313,6 @@ const links = [
   .v2-earth:focus-visible {
     background: rgba(77, 255, 155, 0.12);
     color: #4dff9b;
-    box-shadow: inset 0 -2px 0 #4dff9b;
   }
   .v2-menu-btn {
     border-right: 1px solid var(--hair);
@@ -325,29 +327,75 @@ const links = [
     }
   }
 
-  /* Phones: the cells drop into a panel under the bar */
+  /* Phones. The bar keeps the brand on the left and one "menu" cell on
+     the right, the same kind of cell as the tabs. Open, that cell inverts
+     like a selected tab and the tabs fill the screen below as full-width
+     rows. */
   @media (max-width: 639px) {
     .v2-bar {
+      height: 56px;
       padding-right: 0;
     }
+    .v2-menu-btn {
+      min-width: 76px;
+      justify-content: center;
+      border-right: 0;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      color: #b9b3a8;
+    }
+    .v2-menu-label-close,
+    .v2-menu-btn[aria-expanded="true"] .v2-menu-label-open {
+      display: none;
+    }
+    .v2-menu-btn[aria-expanded="true"] .v2-menu-label-close {
+      display: inline;
+    }
+    .v2-menu-btn[aria-expanded="true"],
+    .v2-menu-btn[aria-expanded="true"]:hover {
+      background: #f2efe8;
+      color: #141414;
+    }
     .v2-cells:not(.hidden) {
+      /* (absolute, not fixed: the bar's backdrop blur would trap a fixed
+         sheet inside it) */
       position: absolute;
-      top: 64px;
+      top: 100%;
       left: 0;
       right: 0;
+      height: calc(100dvh - 56px);
+      z-index: 40;
       display: flex;
       flex-direction: column;
-      height: auto;
+      overflow-y: auto;
       background: #141414;
+      border-top: 1px solid var(--hair);
+      animation: v2-sheet 0.16s ease-out;
+    }
+    .v2-cells > li {
       border-bottom: 1px solid var(--hair);
     }
     .v2-cells .v2-cell {
       width: 100%;
-      height: 52px;
-      padding: 0 20px;
+      height: 60px;
+      padding: 0 clamp(16px, 5vw, 72px);
       border-left: 0;
       border-right: 0 !important;
-      border-top: 1px solid var(--hair);
+      font-size: 15px;
+    }
+    .v2-cells .v2-earth {
+      font-size: 12px;
+    }
+  }
+  @keyframes v2-sheet {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .v2-cells:not(.hidden) {
+      animation: none;
     }
   }
 </style>
